@@ -104,6 +104,7 @@ class DockConfigActivity : AppCompatActivity() {
             bgExecutor.execute {
                 val bmp = loadBitmapFromUri(uri)
                 if (bmp != null) {
+                    saveOriginalBackup(bmp)
                     setBaseWallpaper(bmp)
                     runOnUiThread { renderWallpaperDockPreview() }
                 }
@@ -156,14 +157,30 @@ class DockConfigActivity : AppCompatActivity() {
         }
 
         config = DockPrefs.load(this, appWidgetId)
+        wpBottomPercent = config.wpBottomPercent
+        wpHeightPercent = config.wpHeightPercent
+        wpMarginPercent = config.wpMarginPercent
 
         bindViews()
         syncUiFromConfig()
         setupListeners()
         updateModeVisibility()
 
-        // Auto-load stock wallpaper silently if permission is already granted
-        if (hasWallpaperReadPermission()) {
+        // Prefer cached clean original wallpaper so re-editing never stacks two glass docks
+        val backupFile = DockPrefs.originalStockWallpaperFile(this)
+        if (backupFile.exists()) {
+            bgExecutor.execute {
+                val bmp = BitmapFactory.decodeFile(backupFile.absolutePath)
+                if (bmp != null) {
+                    runOnUiThread {
+                        if (!isFinishing && !isDestroyed) {
+                            setBaseWallpaper(bmp)
+                            renderWallpaperDockPreview()
+                        }
+                    }
+                }
+            }
+        } else if (hasWallpaperReadPermission()) {
             tryLoadSystemWallpaper(silent = true)
         }
         renderPreview()
@@ -230,6 +247,10 @@ class DockConfigActivity : AppCompatActivity() {
         sliderOpacity.value = config.opacityPercent.toFloat().coerceIn(5f, 90f)
         sliderRadius.value = config.cornerRadiusDp.toFloat().coerceIn(6f, 40f)
         sliderBlur.value = config.blurRadius.toFloat().coerceIn(1f, 25f)
+
+        sliderWpBottom.value = wpBottomPercent.coerceIn(1.0f, 12.0f)
+        sliderWpHeight.value = wpHeightPercent.coerceIn(4.5f, 12.0f)
+        sliderWpMargin.value = wpMarginPercent.coerceIn(2.0f, 12.0f)
         updateLabels()
     }
 
@@ -237,6 +258,9 @@ class DockConfigActivity : AppCompatActivity() {
         labelOpacity.text = "${config.opacityPercent}%"
         labelRadius.text = "${config.cornerRadiusDp}dp"
         labelBlur.text = "${config.blurRadius}"
+        labelWpBottom.text = "%.1f%%".format(wpBottomPercent)
+        labelWpHeight.text = "%.1f%%".format(wpHeightPercent)
+        labelWpMargin.text = "%.1f%%".format(wpMarginPercent)
     }
 
     private fun updateModeVisibility() {
@@ -302,13 +326,31 @@ class DockConfigActivity : AppCompatActivity() {
         sliderWpMargin.addOnChangeListener(wpSliderListener)
 
         findViewById<Button>(R.id.btn_load_current_wp).setOnClickListener {
-            requestAndLoadStockWallpaper()
+            val backupFile = DockPrefs.originalStockWallpaperFile(this)
+            if (backupFile.exists()) {
+                bgExecutor.execute {
+                    val bmp = BitmapFactory.decodeFile(backupFile.absolutePath)
+                    runOnUiThread {
+                        if (bmp != null && !isFinishing && !isDestroyed) {
+                            setBaseWallpaper(bmp)
+                            renderWallpaperDockPreview()
+                            Toast.makeText(this, "Loaded clean original wallpaper", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                }
+            } else {
+                requestAndLoadStockWallpaper()
+            }
         }
 
         findViewById<Button>(R.id.btn_pick_wp_image).setOnClickListener {
             pickFullWallpaperLauncher.launch(
                 PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
             )
+        }
+
+        findViewById<Button>(R.id.btn_restore_wp).setOnClickListener {
+            restoreOriginalWallpaper()
         }
 
         findViewById<Button>(R.id.btn_pick_wallpaper).setOnClickListener {
@@ -397,6 +439,43 @@ class DockConfigActivity : AppCompatActivity() {
         if (oldPreview != null) oldPreview.recycle()
     }
 
+    private fun saveOriginalBackup(bmp: Bitmap) {
+        runCatching {
+            FileOutputStream(DockPrefs.originalStockWallpaperFile(this)).use { out ->
+                bmp.compress(Bitmap.CompressFormat.PNG, 95, out)
+            }
+        }
+    }
+
+    private fun restoreOriginalWallpaper() {
+        val backupFile = DockPrefs.originalStockWallpaperFile(this)
+        if (!backupFile.exists()) {
+            Toast.makeText(this, "No original wallpaper backup saved yet", Toast.LENGTH_SHORT).show()
+            return
+        }
+        bgExecutor.execute {
+            val bmp = BitmapFactory.decodeFile(backupFile.absolutePath)
+            val result = runCatching {
+                if (bmp != null) {
+                    WallpaperManager.getInstance(this).setBitmap(bmp, null, true, WallpaperManager.FLAG_SYSTEM)
+                }
+            }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                result.onSuccess {
+                    backupFile.delete()
+                    if (bmp != null) {
+                        setBaseWallpaper(bmp)
+                        renderWallpaperDockPreview()
+                    }
+                    Toast.makeText(this, "Original wallpaper restored!", Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(this, "Restore failed: ${it.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     private fun tryLoadSystemWallpaper(silent: Boolean = false) {
         bgExecutor.execute {
             val loaded = runCatching {
@@ -421,6 +500,10 @@ class DockConfigActivity : AppCompatActivity() {
                     }
                 }
             }.getOrNull()
+
+            if (loaded != null) {
+                saveOriginalBackup(loaded)
+            }
 
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
@@ -531,6 +614,11 @@ class DockConfigActivity : AppCompatActivity() {
         btnPrimaryAction.isEnabled = false
         btnPrimaryAction.text = "APPLYING..."
 
+        config = config.copy(
+            wpBottomPercent = wpBottomPercent,
+            wpHeightPercent = wpHeightPercent,
+            wpMarginPercent = wpMarginPercent
+        )
         val snapshotConfig = config
         val bottom = wpBottomPercent
         val height = wpHeightPercent

@@ -19,7 +19,10 @@ data class DockConfig(
     val style: GlassStyle,
     val opacityPercent: Int,
     val cornerRadiusDp: Int,
-    val blurRadius: Int
+    val blurRadius: Int,
+    val wpBottomPercent: Float = 3.2f,
+    val wpHeightPercent: Float = 7.2f,
+    val wpMarginPercent: Float = 4.5f
 )
 
 object DockPrefs {
@@ -48,7 +51,10 @@ object DockPrefs {
             style = style,
             opacityPercent = prefs.getInt("${prefix}opacity", 38),
             cornerRadiusDp = prefs.getInt("${prefix}radius", 28),
-            blurRadius = prefs.getInt("${prefix}blur", 20)
+            blurRadius = prefs.getInt("${prefix}blur", 20),
+            wpBottomPercent = prefs.getFloat("wp_bottom", 3.2f),
+            wpHeightPercent = prefs.getFloat("wp_height", 7.2f),
+            wpMarginPercent = prefs.getFloat("wp_margin", 4.5f)
         )
     }
 
@@ -66,6 +72,9 @@ object DockPrefs {
         editor.putInt("${prefix}opacity", config.opacityPercent.coerceIn(5, 90))
         editor.putInt("${prefix}radius", config.cornerRadiusDp.coerceIn(6, 40))
         editor.putInt("${prefix}blur", config.blurRadius.coerceIn(1, 25))
+        editor.putFloat("wp_bottom", config.wpBottomPercent.coerceIn(1.0f, 12.0f))
+        editor.putFloat("wp_height", config.wpHeightPercent.coerceIn(4.5f, 12.0f))
+        editor.putFloat("wp_margin", config.wpMarginPercent.coerceIn(2.0f, 12.0f))
         editor.apply()
     }
 
@@ -83,6 +92,11 @@ object DockPrefs {
 
     fun wallpaperFile(context: Context, appWidgetId: Int): File {
         return File(context.filesDir, "dock_bg_$appWidgetId.png")
+    }
+
+    /** Clean un-baked wallpaper backup so re-editing never stacks two glass docks. */
+    fun originalStockWallpaperFile(context: Context): File {
+        return File(context.filesDir, "original_stock_wallpaper.png")
     }
 
     /**
