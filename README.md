@@ -1,16 +1,83 @@
-# Nothing Glass Dock (for Nothing Phone 3a)
+# DotSuite
 
-iPhone-style frosted glass dock widget (`4x1` / `5x1` resizable) with **4 customizable app shortcuts**, live preview, multiple glass styles (`iOS Light`, `iOS Dark`, `Ultra Clear`, `Nothing Frost`), and optional **real wallpaper blur**.
+[![Build Debug APK](https://github.com/touhidhtonu/nothing-dotsuite/actions/workflows/build-apk.yml/badge.svg)](https://github.com/touhidhtonu/nothing-dotsuite/actions/workflows/build-apk.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-D71920.svg)](LICENSE)
+[![Android API](https://img.shields.io/badge/API-26%2B-black.svg)](https://developer.android.com/about/versions/oreo)
+[![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF.svg)](https://kotlinlang.org)
 
-## How to Build the APK (Without Android Studio)
+An open-source, lightweight customization & widget suite crafted for **Nothing OS** (Phone 3a, 4a, and any Android 8.0+ device), blending Nothing's dot-matrix industrial design with iOS-style frosted liquid glass.
 
-1. Push this folder (`d:\Project\nothing-widget`) to a GitHub repository.
-2. Open the **Actions** tab on GitHub and run **Build Debug APK** (or it will run automatically on push to `main`/`master`).
-3. Download **`NothingGlassDock-debug-apk`** from the workflow run's **Artifacts**, unzip it, and install `app-debug.apk` on your **Nothing Phone (3a)**.
+---
 
-## How to Use on Nothing Phone (3a)
+## Features
 
-1. Open **Nothing Glass Dock** or long-press your home screen -> **Widgets** -> **Nothing Glass Dock** -> **iPhone Glass Dock**.
-2. Place it on the bottom row of your home screen (you can remove the default dock icons if you want it to act as your main dock).
-3. Tap **Pick Wallpaper (Real Blur)** and select your current wallpaper for an authentic iPhone frosted-glass blur behind the dock, or use the built-in translucent glass styles.
-4. Tap any of the **4 Dock App** buttons to assign your favorite apps.
+- **Stock Dock (Wallpaper Mode):**
+  - Bake an iPhone-style frosted glass dock pill directly behind your **stock Nothing Launcher dock icons**—no third-party launcher required.
+  - **Direct Stock Wallpaper Reader:** Reads your active system wallpaper directly (or pick any image from Gallery).
+  - **Pixel-Accurate Alignment:** Fine-tune **Bottom Offset**, **Dock Height**, and **Side Margin** with a real-time 60fps preview.
+- **Home Widget (4 Apps):**
+  - Resizable `4x1` / `5x1` frosted glass dock widget with 4 customizable app shortcuts.
+  - Tap any slot in the preview to assign any installed app via a searchable app picker.
+  - Optional per-widget cropped wallpaper blur.
+- **4 Glass Styles:**
+  - `iOS Light` · `iOS Dark` · `Ultra Clear` · `Nothing Frost` (with subtle `#D71920` rim accent)
+  - Adjustable **Opacity**, **Corner Radius**, and **Frost Blur** intensity.
+- **Lightweight & Battery-Friendly:**
+  - Zero background services or periodic polling (`updatePeriodMillis="0"`).
+  - Downscaled in-memory StackBlur and background-thread wallpaper rendering so the UI stays smooth and responsive.
+
+---
+
+## Download & Install
+
+1. Go to [**GitHub Actions**](https://github.com/touhidhtonu/nothing-dotsuite/actions) and open the latest **Build Debug APK** run.
+2. Download the **`NothingGlassDock-debug-apk`** artifact, unzip it, and install `app-debug.apk` on your phone.
+
+### Build from Source
+
+```bash
+git clone https://github.com/touhidhtonu/nothing-dotsuite.git
+cd nothing-dotsuite
+./gradlew assembleDebug
+```
+Or open the project directly in **Android Studio** (JDK 17, Android SDK 35).
+
+---
+
+## Project Structure
+
+```text
+.
+├── .github/workflows/build-apk.yml        # CI workflow (JDK 17 + Gradle 8.10.2)
+├── app/src/main/
+│   ├── AndroidManifest.xml
+│   ├── java/com/nothing/glassdock/
+│   │   ├── DockConfigActivity.kt          # Main Nothing-themed UI & live preview
+│   │   ├── DockPrefs.kt                   # Per-widget SharedPreferences storage
+│   │   ├── GlassDockWidgetProvider.kt     # 4-slot home screen AppWidgetProvider
+│   │   └── GlassRenderer.kt               # Frosted glass & StackBlur renderer
+│   └── res/
+│       ├── font/ndot.ttf                  # Doto dot-matrix typography (OFL)
+│       ├── layout/                        # Material 3 OLED dark layouts
+│       └── xml/glass_dock_widget_info.xml # Widget metadata
+├── CONTRIBUTING.md
+└── LICENSE
+```
+
+---
+
+## Roadmap
+
+- [ ] Additional Nothing-inspired frosted glass widgets (Clock, Weather, Quick Toggles)
+- [ ] Export/import dock presets
+- [ ] Adaptive monochrome icon tinting inside the widget
+
+---
+
+## Contributing
+
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
