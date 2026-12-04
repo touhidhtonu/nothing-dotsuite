@@ -30,11 +30,15 @@ An open-source, lightweight customization & widget suite crafted for **Nothing O
 
 ## Download & Install
 
-1. Download the latest **`DotSuite.apk`** directly from [**GitHub Releases**](https://github.com/touhidhtonu/nothing-dotsuite/releases/latest/download/DotSuite.apk) *(or view all versions on the [Releases Page](https://github.com/touhidhtonu/nothing-dotsuite/releases))*.
-2. Open the downloaded file on your Nothing Phone and allow installation from your browser/file manager.
-3. Open **DotSuite** to customize your **Stock Dock** or add the **4-App Glass Widget**.
+| Release | Date | Download |
+| :--- | :--- | :--- |
+| **DotSuite Latest** | Dec 2026 | [⬇ **DotSuite.apk**](https://github.com/touhidhtonu/nothing-dotsuite/releases/latest/download/DotSuite.apk) |
 
-> **Note:** You can also download the **`DotSuite-APK`** artifact from any manual run in the [**Actions**](https://github.com/touhidhtonu/nothing-dotsuite/actions) tab.
+1. Tap **DotSuite.apk** above *(or visit the [Releases Page](https://github.com/touhidhtonu/nothing-dotsuite/releases))*.
+2. Open the APK on your Nothing Phone and allow installation if prompted.
+3. Launch **DotSuite** to customize your **Stock Dock** or add the **4-App Glass Widget**.
+
+> **Manual CI Builds:** You can also trigger a fresh **`DotSuite-APK`** build anytime from [**Actions → Build DotSuite APK**](https://github.com/touhidhtonu/nothing-dotsuite/actions).
 
 ### Build from Source
 
@@ -83,7 +87,10 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 
 ## Credits
 
-Built as an open-source project for the Nothing OS community by **Touhid Hasan** — [Codium Digital](https://codiumdigital.com).
+Crafted with care for the **Nothing OS Community** as a free, open-source project.
+
+- **Creator & Maintainer:** Touhid Hasan
+- **Developed by:** [**Codium Digital**](https://codiumdigital.com)
 
 ## License
 
