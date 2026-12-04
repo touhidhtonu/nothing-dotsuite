@@ -8,6 +8,7 @@ import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
@@ -132,7 +133,7 @@ object GlassRenderer {
 
     /**
      * Bakes an iPhone-style frosted glass dock pill directly onto the bottom of a full-screen
-     * wallpaper bitmap so the stock Nothing OS dock icons sit inside the glass dock.
+     * wallpaper bitmap with minimal memory allocations.
      */
     fun renderWallpaperWithGlassDock(
         context: Context,
@@ -144,36 +145,47 @@ object GlassRenderer {
         dockHeightPercent: Float,
         sideMarginPercent: Float
     ): Bitmap {
-        val w = screenWidth.coerceIn(720, 1440)
-        val h = screenHeight.coerceIn(1280, 3200)
+        val w = screenWidth.coerceIn(360, 1440)
+        val h = screenHeight.coerceIn(640, 3200)
 
-        // Center-crop baseWallpaper to target screen aspect ratio
-        val scale = max(w.toFloat() / baseWallpaper.width, h.toFloat() / baseWallpaper.height)
-        val scaledW = (baseWallpaper.width * scale).toInt()
-        val scaledH = (baseWallpaper.height * scale).toInt()
-        val scaled = Bitmap.createScaledBitmap(baseWallpaper, scaledW, scaledH, true)
-        val cropX = ((scaledW - w) / 2).coerceAtLeast(0)
-        val cropY = ((scaledH - h) / 2).coerceAtLeast(0)
-        val output = Bitmap.createBitmap(scaled, cropX, cropY, w, h).copy(Bitmap.Config.ARGB_8888, true)
-        if (scaled !== baseWallpaper) scaled.recycle()
+        val output = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(output)
+
+        // Direct center-crop draw (zero intermediate full-screen Bitmap allocation)
+        val targetAspect = w.toFloat() / h.toFloat()
+        val srcAspect = baseWallpaper.width.toFloat() / baseWallpaper.height.toFloat()
+        val srcRect = if (srcAspect > targetAspect) {
+            val cropW = (baseWallpaper.height * targetAspect).toInt()
+            val left = ((baseWallpaper.width - cropW) / 2).coerceAtLeast(0)
+            Rect(left, 0, left + cropW, baseWallpaper.height)
+        } else {
+            val cropH = (baseWallpaper.width / targetAspect).toInt()
+            val top = ((baseWallpaper.height - cropH) / 2).coerceAtLeast(0)
+            Rect(0, top, baseWallpaper.width, top + cropH)
+        }
+        val dstRect = Rect(0, 0, w, h)
+        canvas.drawBitmap(baseWallpaper, srcRect, dstRect, Paint(Paint.FILTER_BITMAP_FLAG))
 
         val marginX = (w * (sideMarginPercent / 100f)).toInt()
-        val dockW = (w - marginX * 2).coerceAtLeast(300)
-        val dockH = (h * (dockHeightPercent / 100f)).toInt().coerceIn(100, 360)
+        val dockW = (w - marginX * 2).coerceAtLeast(180)
+        val dockH = (h * (dockHeightPercent / 100f)).toInt().coerceIn(48, 360)
         val bottomMargin = (h * (bottomOffsetPercent / 100f)).toInt()
         val dockTop = (h - bottomMargin - dockH).coerceAtLeast(0)
         val dockLeft = marginX
 
-        // Crop the exact region behind the dock and blur it
-        val region = Bitmap.createBitmap(output, dockLeft, dockTop, dockW, dockH)
-        val small = Bitmap.createScaledBitmap(region, (dockW / 2).coerceAtLeast(160), (dockH / 2).coerceAtLeast(50), true)
-        val blurredSmall = stackBlur(small, config.blurRadius)
-        val blurredRegion = Bitmap.createScaledBitmap(blurredSmall, dockW, dockH, true)
-        region.recycle()
-        if (small !== blurredSmall) small.recycle()
-        blurredSmall.recycle()
+        // Downscale by 3x before StackBlur -> ~9x faster & smoother frosted diffusion
+        val smallW = (dockW / 3).coerceAtLeast(80)
+        val smallH = (dockH / 3).coerceAtLeast(24)
+        val small = Bitmap.createBitmap(smallW, smallH, Bitmap.Config.ARGB_8888)
+        Canvas(small).drawBitmap(
+            output,
+            Rect(dockLeft, dockTop, dockLeft + dockW, dockTop + dockH),
+            Rect(0, 0, smallW, smallH),
+            Paint(Paint.FILTER_BITMAP_FLAG)
+        )
+        val blurredSmall = stackBlur(small, (config.blurRadius * 0.75f).toInt().coerceAtLeast(1))
+        if (blurredSmall !== small) small.recycle()
 
-        val canvas = Canvas(output)
         val density = context.resources.displayMetrics.density
         val radiusPx = min(dockH / 2f, config.cornerRadiusDp * density * (w / 1080f))
         val rect = RectF(
@@ -189,8 +201,13 @@ object GlassRenderer {
 
         canvas.save()
         canvas.clipPath(clipPath)
-        canvas.drawBitmap(blurredRegion, rect.left, rect.top, null)
-        blurredRegion.recycle()
+        canvas.drawBitmap(
+            blurredSmall,
+            Rect(0, 0, blurredSmall.width, blurredSmall.height),
+            rect,
+            Paint(Paint.FILTER_BITMAP_FLAG)
+        )
+        blurredSmall.recycle()
 
         val alphaFactor = config.opacityPercent / 100f
         val (topColor, bottomColor, borderTop, borderBottom) = when (config.style) {

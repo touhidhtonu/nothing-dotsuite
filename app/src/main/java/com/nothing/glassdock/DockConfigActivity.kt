@@ -32,16 +32,22 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.slider.Slider
 import java.io.FileOutputStream
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 class DockConfigActivity : AppCompatActivity() {
 
@@ -75,7 +81,9 @@ class DockConfigActivity : AppCompatActivity() {
     private lateinit var labelWpHeight: TextView
     private lateinit var labelWpMargin: TextView
 
+    private val bgExecutor: ExecutorService = Executors.newSingleThreadExecutor()
     private var baseWallpaperBitmap: Bitmap? = null
+    private var previewBaseBitmap: Bitmap? = null
     private var wpBottomPercent = 3.2f
     private var wpHeightPercent = 7.2f
     private var wpMarginPercent = 4.5f
@@ -93,9 +101,12 @@ class DockConfigActivity : AppCompatActivity() {
         ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         if (uri != null) {
-            loadBitmapFromUri(uri)?.let { bmp ->
-                baseWallpaperBitmap = bmp
-                renderWallpaperDockPreview()
+            bgExecutor.execute {
+                val bmp = loadBitmapFromUri(uri)
+                if (bmp != null) {
+                    setBaseWallpaper(bmp)
+                    runOnUiThread { renderWallpaperDockPreview() }
+                }
             }
         }
     }
@@ -111,9 +122,24 @@ class DockConfigActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
         setContentView(R.layout.activity_dock_config)
+
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+
+        val rootScroll = findViewById<View>(R.id.root_scroll)
+        val baseTop = rootScroll.paddingTop
+        val baseBottom = rootScroll.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(rootScroll) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(view.paddingLeft, baseTop + bars.top, view.paddingRight, baseBottom + bars.bottom)
+            insets
+        }
 
         appWidgetId = intent?.extras?.getInt(
             AppWidgetManager.EXTRA_APPWIDGET_ID,
@@ -151,6 +177,13 @@ class DockConfigActivity : AppCompatActivity() {
                 tryLoadSystemWallpaper(silent = false)
             }
         }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        bgExecutor.shutdownNow()
+        baseWallpaperBitmap?.recycle()
+        previewBaseBitmap?.recycle()
     }
 
     private fun bindViews() {
@@ -201,9 +234,9 @@ class DockConfigActivity : AppCompatActivity() {
     }
 
     private fun updateLabels() {
-        labelOpacity.text = "Opacity: ${config.opacityPercent}%"
-        labelRadius.text = "Corner Radius: ${config.cornerRadiusDp}dp"
-        labelBlur.text = "Frost Blur: ${config.blurRadius}"
+        labelOpacity.text = "${config.opacityPercent}%"
+        labelRadius.text = "${config.cornerRadiusDp}dp"
+        labelBlur.text = "${config.blurRadius}"
     }
 
     private fun updateModeVisibility() {
@@ -259,9 +292,9 @@ class DockConfigActivity : AppCompatActivity() {
             wpBottomPercent = sliderWpBottom.value
             wpHeightPercent = sliderWpHeight.value
             wpMarginPercent = sliderWpMargin.value
-            labelWpBottom.text = "Bottom Offset: %.1f%%".format(wpBottomPercent)
-            labelWpHeight.text = "Dock Height: %.1f%%".format(wpHeightPercent)
-            labelWpMargin.text = "Side Margin: %.1f%%".format(wpMarginPercent)
+            labelWpBottom.text = "%.1f%%".format(wpBottomPercent)
+            labelWpHeight.text = "%.1f%%".format(wpHeightPercent)
+            labelWpMargin.text = "%.1f%%".format(wpMarginPercent)
             renderWallpaperDockPreview()
         }
         sliderWpBottom.addOnChangeListener(wpSliderListener)
@@ -339,44 +372,56 @@ class DockConfigActivity : AppCompatActivity() {
         }
     }
 
-    private fun tryLoadSystemWallpaper(silent: Boolean = false) {
-        val loaded = runCatching {
-            val wm = WallpaperManager.getInstance(this)
-            // 1. Try full-resolution wallpaper file descriptor first (API 24+)
-            val pfd = wm.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)
-            if (pfd != null) {
-                pfd.use { fd ->
-                    BitmapFactory.decodeFileDescriptor(fd.fileDescriptor)
-                }
-            } else {
-                // 2. Fallback to live wallpaper thumbnail or static drawable
-                val drawable = wm.wallpaperInfo?.loadThumbnail(packageManager) ?: wm.drawable
-                if (drawable != null) {
-                    val w = drawable.intrinsicWidth.coerceAtLeast(1080)
-                    val h = drawable.intrinsicHeight.coerceAtLeast(2400)
-                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                    val c = Canvas(bmp)
-                    drawable.setBounds(0, 0, w, h)
-                    drawable.draw(c)
-                    bmp
-                } else {
-                    null
-                }
-            }
-        }.getOrNull()
+    private fun setBaseWallpaper(bmp: Bitmap) {
+        val oldFull = baseWallpaperBitmap
+        val oldPreview = previewBaseBitmap
+        baseWallpaperBitmap = bmp
+        previewBaseBitmap = Bitmap.createScaledBitmap(bmp, 360, 800, true)
+        if (oldFull != null && oldFull !== bmp) oldFull.recycle()
+        if (oldPreview != null) oldPreview.recycle()
+    }
 
-        if (loaded != null) {
-            baseWallpaperBitmap = loaded
-            renderWallpaperDockPreview()
-            if (!silent) {
-                Toast.makeText(this, "Stock wallpaper loaded!", Toast.LENGTH_SHORT).show()
+    private fun tryLoadSystemWallpaper(silent: Boolean = false) {
+        bgExecutor.execute {
+            val loaded = runCatching {
+                val wm = WallpaperManager.getInstance(this)
+                val pfd = wm.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)
+                if (pfd != null) {
+                    pfd.use { fd ->
+                        BitmapFactory.decodeFileDescriptor(fd.fileDescriptor)
+                    }
+                } else {
+                    val drawable = wm.wallpaperInfo?.loadThumbnail(packageManager) ?: wm.drawable
+                    if (drawable != null) {
+                        val w = drawable.intrinsicWidth.coerceIn(720, 1440)
+                        val h = drawable.intrinsicHeight.coerceIn(1280, 2880)
+                        val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                        val c = Canvas(bmp)
+                        drawable.setBounds(0, 0, w, h)
+                        drawable.draw(c)
+                        bmp
+                    } else {
+                        null
+                    }
+                }
+            }.getOrNull()
+
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                if (loaded != null) {
+                    setBaseWallpaper(loaded)
+                    renderWallpaperDockPreview()
+                    if (!silent) {
+                        Toast.makeText(this, "Stock wallpaper loaded!", Toast.LENGTH_SHORT).show()
+                    }
+                } else if (!silent) {
+                    Toast.makeText(
+                        this,
+                        "Could not read live/system wallpaper — try Gallery instead",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
-        } else if (!silent) {
-            Toast.makeText(
-                this,
-                "Could not read live/system wallpaper — try Gallery instead",
-                Toast.LENGTH_LONG
-            ).show()
         }
     }
 
@@ -403,12 +448,36 @@ class DockConfigActivity : AppCompatActivity() {
 
     private fun loadBitmapFromUri(uri: Uri): Bitmap? {
         return runCatching {
-            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+            val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, opts) }
+            var sample = 1
+            while (opts.outWidth / sample > 1440 || opts.outHeight / sample > 3000) {
+                sample *= 2
+            }
+            val decodeOpts = BitmapFactory.Options().apply { inSampleSize = sample }
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, decodeOpts) }
         }.getOrNull()
     }
 
-    private fun getOrCreateBaseWallpaper(): Bitmap {
-        baseWallpaperBitmap?.let { return it }
+    private fun getOrCreatePreviewBase(): Bitmap {
+        previewBaseBitmap?.let { if (!it.isRecycled) return it }
+        val bmp = Bitmap.createBitmap(360, 800, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val paint = Paint().apply {
+            shader = LinearGradient(
+                0f, 0f, 360f, 800f,
+                intArrayOf(Color.parseColor("#141418"), Color.parseColor("#23232A"), Color.parseColor("#0A0A0D")),
+                null,
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(0f, 0f, 360f, 800f, paint)
+        previewBaseBitmap = bmp
+        return bmp
+    }
+
+    private fun getOrCreateFullBase(): Bitmap {
+        baseWallpaperBitmap?.let { if (!it.isRecycled) return it }
         val bmp = Bitmap.createBitmap(1080, 2400, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val paint = Paint().apply {
@@ -420,17 +489,18 @@ class DockConfigActivity : AppCompatActivity() {
             )
         }
         canvas.drawRect(0f, 0f, 1080f, 2400f, paint)
+        baseWallpaperBitmap = bmp
         return bmp
     }
 
     private fun renderWallpaperDockPreview() {
-        val base = getOrCreateBaseWallpaper()
+        val base = getOrCreatePreviewBase()
         val full = GlassRenderer.renderWallpaperWithGlassDock(
             context = this,
             baseWallpaper = base,
             config = config,
-            screenWidth = 720,
-            screenHeight = 1600,
+            screenWidth = 360,
+            screenHeight = 800,
             bottomOffsetPercent = wpBottomPercent,
             dockHeightPercent = wpHeightPercent,
             sideMarginPercent = wpMarginPercent
@@ -442,31 +512,48 @@ class DockConfigActivity : AppCompatActivity() {
     }
 
     private fun applyGlassDockWallpaper() {
-        DockPrefs.save(this, appWidgetId, config)
+        btnPrimaryAction.isEnabled = false
+        btnPrimaryAction.text = "APPLYING..."
+
+        val snapshotConfig = config
+        val bottom = wpBottomPercent
+        val height = wpHeightPercent
+        val margin = wpMarginPercent
         val dm = resources.displayMetrics
-        val screenW = dm.widthPixels.coerceAtLeast(1080)
-        val screenH = dm.heightPixels.coerceAtLeast(2400)
-        val base = getOrCreateBaseWallpaper()
+        val screenW = dm.widthPixels.coerceIn(1080, 1440)
+        val screenH = dm.heightPixels.coerceIn(2200, 3200)
 
-        val baked = GlassRenderer.renderWallpaperWithGlassDock(
-            context = this,
-            baseWallpaper = base,
-            config = config,
-            screenWidth = screenW,
-            screenHeight = screenH,
-            bottomOffsetPercent = wpBottomPercent,
-            dockHeightPercent = wpHeightPercent,
-            sideMarginPercent = wpMarginPercent
-        )
+        bgExecutor.execute {
+            DockPrefs.save(this, appWidgetId, snapshotConfig)
+            val base = getOrCreateFullBase()
+            val baked = GlassRenderer.renderWallpaperWithGlassDock(
+                context = this,
+                baseWallpaper = base,
+                config = snapshotConfig,
+                screenWidth = screenW,
+                screenHeight = screenH,
+                bottomOffsetPercent = bottom,
+                dockHeightPercent = height,
+                sideMarginPercent = margin
+            )
 
-        runCatching {
-            val wm = WallpaperManager.getInstance(this)
-            wm.setBitmap(baked, null, true, WallpaperManager.FLAG_SYSTEM)
-            Toast.makeText(this, "iPhone Glass Dock applied to Home Wallpaper!", Toast.LENGTH_LONG).show()
-        }.onFailure {
-            Toast.makeText(this, "Failed to set wallpaper: ${it.message}", Toast.LENGTH_LONG).show()
+            val result = runCatching {
+                val wm = WallpaperManager.getInstance(this)
+                wm.setBitmap(baked, null, true, WallpaperManager.FLAG_SYSTEM)
+            }
+            baked.recycle()
+
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                btnPrimaryAction.isEnabled = true
+                btnPrimaryAction.text = "APPLY TO HOME WALLPAPER"
+                result.onSuccess {
+                    Toast.makeText(this, "iPhone Glass Dock applied!", Toast.LENGTH_SHORT).show()
+                }.onFailure {
+                    Toast.makeText(this, "Failed: ${it.message}", Toast.LENGTH_LONG).show()
+                }
+            }
         }
-        baked.recycle()
     }
 
     private fun saveCroppedDockWallpaper(uri: Uri) {

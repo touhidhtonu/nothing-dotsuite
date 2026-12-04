@@ -1,30 +1,34 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root_scroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/nothing_bg"
+    android:clipToPadding="false"
     android:fillViewport="true"
     android:scrollbars="none">
 
     <LinearLayout
+        android:id="@+id/root_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingHorizontal="18dp"
-        android:paddingTop="18dp"
-        android:paddingBottom="28dp">
+        android:paddingTop="14dp"
+        android:paddingBottom="24dp">
 
-        <!-- Sleek Nothing Header -->
+        <!-- Sleek Nothing Dot-Matrix Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingVertical="6dp">
 
             <View
-                android:layout_width="10dp"
-                android:layout_height="10dp"
+                android:layout_width="9dp"
+                android:layout_height="9dp"
                 android:layout_marginEnd="10dp"
                 android:background="@drawable/dot_red" />
 
@@ -32,28 +36,30 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:fontFamily="monospace"
-                android:letterSpacing="0.1"
-                android:text="NOTHING GLASS DOCK"
+                android:fontFamily="@font/ndot"
+                android:letterSpacing="0.06"
+                android:text="NOTHING GLASS"
                 android:textColor="@color/text_primary"
-                android:textSize="18sp"
-                android:textStyle="bold" />
+                android:textSize="22sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="monospace"
-                android:text="OS 3.x"
+                android:background="@drawable/pill_badge_bg"
+                android:fontFamily="@font/ndot"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="3a"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <!-- Mode Switcher: Stock Dock Wallpaper vs Home Widget -->
+        <!-- Monochrome Nothing Mode Toggle -->
         <com.google.android.material.button.MaterialButtonToggleGroup
             android:id="@+id/mode_toggle_group"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             app:checkedButton="@id/btn_mode_wallpaper"
             app:selectionRequired="true"
             app:singleSelection="true">
@@ -64,8 +70,11 @@
                 android:layout_width="0dp"
                 android:layout_height="44dp"
                 android:layout_weight="1"
-                android:text="Stock Dock"
-                android:textSize="13sp"
+                android:backgroundTint="@color/nothing_toggle_bg"
+                android:fontFamily="@font/ndot"
+                android:text="STOCK DOCK"
+                android:textColor="@color/nothing_toggle_text"
+                android:textSize="12sp"
                 app:cornerRadius="22dp"
                 app:strokeColor="@color/nothing_border" />
 
@@ -75,8 +84,11 @@
                 android:layout_width="0dp"
                 android:layout_height="44dp"
                 android:layout_weight="1"
-                android:text="Home Widget"
-                android:textSize="13sp"
+                android:backgroundTint="@color/nothing_toggle_bg"
+                android:fontFamily="@font/ndot"
+                android:text="HOME WIDGET"
+                android:textColor="@color/nothing_toggle_text"
+                android:textSize="12sp"
                 app:cornerRadius="22dp"
                 app:strokeColor="@color/nothing_border" />
         </com.google.android.material.button.MaterialButtonToggleGroup>
@@ -86,14 +98,15 @@
             android:id="@+id/section_wallpaper_mode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:orientation="vertical">
 
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/nothing_surface"
-                app:cardCornerRadius="22dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/nothing_border"
                 app:strokeWidth="1dp">
 
@@ -106,16 +119,17 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:text="BOTTOM DOCK PREVIEW"
+                        android:fontFamily="@font/ndot"
+                        android:text="DOCK PREVIEW"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
 
                     <com.google.android.material.card.MaterialCardView
                         android:layout_width="match_parent"
-                        android:layout_height="190dp"
+                        android:layout_height="176dp"
                         android:layout_marginTop="10dp"
-                        app:cardCornerRadius="16dp"
+                        app:cardCornerRadius="18dp"
+                        app:cardElevation="0dp"
                         app:strokeColor="@color/nothing_border"
                         app:strokeWidth="1dp">
 
@@ -135,24 +149,27 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_load_current_wp"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
-                            android:layout_height="44dp"
+                            android:layout_height="42dp"
                             android:layout_marginEnd="8dp"
                             android:layout_weight="1"
+                            android:backgroundTint="@color/nothing_surface_elevated"
                             android:text="Read Stock Wallpaper"
+                            android:textColor="@color/text_primary"
                             android:textSize="12sp"
-                            app:cornerRadius="22dp" />
+                            app:cornerRadius="21dp"
+                            app:strokeColor="@color/nothing_border" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_pick_wp_image"
                             style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="wrap_content"
-                            android:layout_height="44dp"
+                            android:layout_height="42dp"
                             android:text="Gallery"
-                            android:textColor="@color/text_primary"
+                            android:textColor="@color/text_secondary"
                             android:textSize="12sp"
-                            app:cornerRadius="22dp"
+                            app:cornerRadius="21dp"
                             app:strokeColor="@color/nothing_border" />
                     </LinearLayout>
                 </LinearLayout>
@@ -164,7 +181,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 app:cardBackgroundColor="@color/nothing_surface"
-                app:cardCornerRadius="22dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/nothing_border"
                 app:strokeWidth="1dp">
 
@@ -177,19 +195,34 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:text="DOCK POSITION &amp; SIZE"
+                        android:fontFamily="@font/ndot"
+                        android:text="POSITION &amp; SIZE"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
 
-                    <TextView
-                        android:id="@+id/label_wp_bottom"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="10dp"
-                        android:text="Bottom Offset: 3.2%"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp" />
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Bottom Offset"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/label_wp_bottom"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ndot"
+                            android:text="3.2%"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
 
                     <com.google.android.material.slider.Slider
                         android:id="@+id/slider_wp_bottom"
@@ -198,17 +231,36 @@
                         android:value="3.2"
                         android:valueFrom="1.0"
                         android:valueTo="12.0"
-                        app:thumbColor="@color/nothing_red"
+                        app:haloRadius="14dp"
+                        app:labelBehavior="gone"
+                        app:thumbColor="#FFFFFF"
+                        app:thumbRadius="8dp"
                         app:trackColorActive="@color/nothing_red"
-                        app:trackColorInactive="@color/nothing_border" />
+                        app:trackColorInactive="@color/nothing_surface_elevated"
+                        app:trackHeight="4dp" />
 
-                    <TextView
-                        android:id="@+id/label_wp_height"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Dock Height: 7.2%"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp" />
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Dock Height"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/label_wp_height"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ndot"
+                            android:text="7.2%"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
 
                     <com.google.android.material.slider.Slider
                         android:id="@+id/slider_wp_height"
@@ -217,17 +269,36 @@
                         android:value="7.2"
                         android:valueFrom="4.5"
                         android:valueTo="12.0"
-                        app:thumbColor="@color/nothing_red"
+                        app:haloRadius="14dp"
+                        app:labelBehavior="gone"
+                        app:thumbColor="#FFFFFF"
+                        app:thumbRadius="8dp"
                         app:trackColorActive="@color/nothing_red"
-                        app:trackColorInactive="@color/nothing_border" />
+                        app:trackColorInactive="@color/nothing_surface_elevated"
+                        app:trackHeight="4dp" />
 
-                    <TextView
-                        android:id="@+id/label_wp_margin"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="Side Margin: 4.5%"
-                        android:textColor="@color/text_primary"
-                        android:textSize="12sp" />
+                        android:orientation="horizontal">
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:text="Side Margin"
+                            android:textColor="@color/text_primary"
+                            android:textSize="12sp" />
+
+                        <TextView
+                            android:id="@+id/label_wp_margin"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/ndot"
+                            android:text="4.5%"
+                            android:textColor="@color/text_secondary"
+                            android:textSize="12sp" />
+                    </LinearLayout>
 
                     <com.google.android.material.slider.Slider
                         android:id="@+id/slider_wp_margin"
@@ -236,9 +307,13 @@
                         android:value="4.5"
                         android:valueFrom="2.0"
                         android:valueTo="12.0"
-                        app:thumbColor="@color/nothing_red"
+                        app:haloRadius="14dp"
+                        app:labelBehavior="gone"
+                        app:thumbColor="#FFFFFF"
+                        app:thumbRadius="8dp"
                         app:trackColorActive="@color/nothing_red"
-                        app:trackColorInactive="@color/nothing_border" />
+                        app:trackColorInactive="@color/nothing_surface_elevated"
+                        app:trackHeight="4dp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
@@ -248,7 +323,7 @@
             android:id="@+id/section_widget_mode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:orientation="vertical"
             android:visibility="gone">
 
@@ -256,7 +331,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/nothing_surface"
-                app:cardCornerRadius="22dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="0dp"
                 app:strokeColor="@color/nothing_border"
                 app:strokeWidth="1dp">
 
@@ -269,8 +345,8 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:fontFamily="monospace"
-                        android:text="WIDGET PREVIEW (TAP ICON TO CHANGE)"
+                        android:fontFamily="@font/ndot"
+                        android:text="WIDGET PREVIEW (TAP ICON)"
                         android:textColor="@color/text_secondary"
                         android:textSize="11sp" />
 
@@ -348,14 +424,17 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_pick_wallpaper"
-                            style="@style/Widget.Material3.Button.TonalButton"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
                             android:layout_width="0dp"
                             android:layout_height="42dp"
                             android:layout_marginEnd="8dp"
                             android:layout_weight="1"
+                            android:backgroundTint="@color/nothing_surface_elevated"
                             android:text="Widget Blur Image"
+                            android:textColor="@color/text_primary"
                             android:textSize="12sp"
-                            app:cornerRadius="21dp" />
+                            app:cornerRadius="21dp"
+                            app:strokeColor="@color/nothing_border" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_clear_wallpaper"
@@ -378,7 +457,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             app:cardBackgroundColor="@color/nothing_surface"
-            app:cardCornerRadius="22dp"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
             app:strokeColor="@color/nothing_border"
             app:strokeWidth="1dp">
 
@@ -391,8 +471,8 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="monospace"
-                    android:text="GLASS APPEARANCE"
+                    android:fontFamily="@font/ndot"
+                    android:text="GLASS STYLE"
                     android:textColor="@color/text_secondary"
                     android:textSize="11sp" />
 
@@ -401,6 +481,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="8dp"
                     app:selectionRequired="true"
                     app:singleSelection="true">
 
@@ -409,90 +490,168 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="iOS Light" />
+                        android:text="iOS Light"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_dark"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="iOS Dark" />
+                        android:text="iOS Dark"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_clear"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Ultra Clear" />
+                        android:text="Ultra Clear"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
 
                     <com.google.android.material.chip.Chip
                         android:id="@+id/chip_nothing"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Nothing Frost" />
+                        android:text="Nothing Frost"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
                 </com.google.android.material.chip.ChipGroup>
 
-                <TextView
-                    android:id="@+id/label_opacity"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Opacity: 38%"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp" />
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Opacity"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/label_opacity"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ndot"
+                        android:text="38%"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/slider_opacity"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:stepSize="1.0"
                     android:value="38.0"
                     android:valueFrom="5.0"
                     android:valueTo="90.0"
-                    app:thumbColor="@color/nothing_red"
+                    app:haloRadius="14dp"
+                    app:labelBehavior="gone"
+                    app:thumbColor="#FFFFFF"
+                    app:thumbRadius="8dp"
                     app:trackColorActive="@color/nothing_red"
-                    app:trackColorInactive="@color/nothing_border" />
+                    app:trackColorInactive="@color/nothing_surface_elevated"
+                    app:trackHeight="4dp" />
 
-                <TextView
-                    android:id="@+id/label_radius"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Corner Radius: 28dp"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp" />
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Corner Radius"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/label_radius"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ndot"
+                        android:text="28dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/slider_radius"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:stepSize="1.0"
                     android:value="28.0"
                     android:valueFrom="6.0"
                     android:valueTo="40.0"
-                    app:thumbColor="@color/nothing_red"
+                    app:haloRadius="14dp"
+                    app:labelBehavior="gone"
+                    app:thumbColor="#FFFFFF"
+                    app:thumbRadius="8dp"
                     app:trackColorActive="@color/nothing_red"
-                    app:trackColorInactive="@color/nothing_border" />
+                    app:trackColorInactive="@color/nothing_surface_elevated"
+                    app:trackHeight="4dp" />
 
-                <TextView
-                    android:id="@+id/label_blur"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Frost Blur: 20"
-                    android:textColor="@color/text_primary"
-                    android:textSize="12sp" />
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Frost Blur"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/label_blur"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ndot"
+                        android:text="20"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
 
                 <com.google.android.material.slider.Slider
                     android:id="@+id/slider_blur"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:stepSize="1.0"
                     android:value="20.0"
                     android:valueFrom="1.0"
                     android:valueTo="25.0"
-                    app:thumbColor="@color/nothing_red"
+                    app:haloRadius="14dp"
+                    app:labelBehavior="gone"
+                    app:thumbColor="#FFFFFF"
+                    app:thumbRadius="8dp"
                     app:trackColorActive="@color/nothing_red"
-                    app:trackColorInactive="@color/nothing_border" />
+                    app:trackColorInactive="@color/nothing_surface_elevated"
+                    app:trackHeight="4dp" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
@@ -501,12 +660,13 @@
             android:id="@+id/btn_primary_action"
             android:layout_width="match_parent"
             android:layout_height="54dp"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="16dp"
             android:backgroundTint="@color/nothing_red"
-            android:fontFamily="monospace"
+            android:fontFamily="@font/ndot"
+            android:letterSpacing="0.05"
             android:text="APPLY TO HOME WALLPAPER"
             android:textColor="#FFFFFF"
-            android:textStyle="bold"
+            android:textSize="14sp"
             app:cornerRadius="27dp" />
 
     </LinearLayout>
