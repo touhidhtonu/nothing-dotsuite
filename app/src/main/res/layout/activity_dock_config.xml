@@ -38,7 +38,7 @@
                 android:layout_weight="1"
                 android:fontFamily="@font/ndot"
                 android:letterSpacing="0.06"
-                android:text="NOTHING GLASS"
+                android:text="DOTSUITE"
                 android:textColor="@color/text_primary"
                 android:textSize="22sp" />
 
@@ -49,7 +49,7 @@
                 android:fontFamily="@font/ndot"
                 android:paddingHorizontal="10dp"
                 android:paddingVertical="4dp"
-                android:text="3a"
+                android:text="OS"
                 android:textColor="@color/text_secondary"
                 android:textSize="11sp" />
         </LinearLayout>
