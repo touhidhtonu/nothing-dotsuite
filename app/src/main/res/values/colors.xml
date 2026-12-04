@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nothing_bg">#0D0D0F</color>
+    <color name="nothing_surface">#18181C</color>
+    <color name="nothing_border">#2E2E34</color>
+    <color name="nothing_red">#D71920</color>
+    <color name="text_primary">#F5F5F7</color>
+    <color name="text_secondary">#9A9AA4</color>
+</resources>
