@@ -48,7 +48,7 @@ Or open the project directly in **Android Studio** (JDK 17, Android SDK 35).
 
 ```text
 .
-├── .github/workflows/build-apk.yml        # CI workflow (JDK 17 + Gradle 8.10.2)
+├── .github/workflows/build-apk.yml        # CI workflow (JDK 17 + Gradle 8.14.2)
 ├── app/src/main/
 │   ├── AndroidManifest.xml
 │   ├── java/com/nothing/glassdock/
