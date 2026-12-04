@@ -1,6 +1,6 @@
 # DotSuite
 
-[![Build Debug APK](https://github.com/touhidhtonu/nothing-dotsuite/actions/workflows/build-apk.yml/badge.svg)](https://github.com/touhidhtonu/nothing-dotsuite/actions/workflows/build-apk.yml)
+[![Build DotSuite APK](https://github.com/touhidhtonu/nothing-dotsuite/actions/workflows/build-apk.yml/badge.svg)](https://github.com/touhidhtonu/nothing-dotsuite/actions/workflows/build-apk.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-D71920.svg)](LICENSE)
 [![Android API](https://img.shields.io/badge/API-26%2B-black.svg)](https://developer.android.com/about/versions/oreo)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0-7F52FF.svg)](https://kotlinlang.org)
@@ -30,14 +30,11 @@ An open-source, lightweight customization & widget suite crafted for **Nothing O
 
 ## Download & Install
 
-### Direct APK Download (Recommended)
-👉 [**Download Latest DotSuite.apk**](https://github.com/touhidhtonu/nothing-dotsuite/releases/latest/download/DotSuite.apk)
+1. Download the latest **`DotSuite.apk`** directly from [**GitHub Releases**](https://github.com/touhidhtonu/nothing-dotsuite/releases/latest/download/DotSuite.apk) *(or view all versions on the [Releases Page](https://github.com/touhidhtonu/nothing-dotsuite/releases))*.
+2. Open the downloaded file on your Nothing Phone and allow installation from your browser/file manager.
+3. Open **DotSuite** to customize your **Stock Dock** or add the **4-App Glass Widget**.
 
-Or browse all releases on the [**Releases Page**](https://github.com/touhidhtonu/nothing-dotsuite/releases).
-
-### From GitHub Actions Artifacts
-1. Go to [**GitHub Actions**](https://github.com/touhidhtonu/nothing-dotsuite/actions) and open the latest **Build Debug APK** run.
-2. Download the **`NothingGlassDock-debug-apk`** artifact and install `DotSuite.apk` on your phone.
+> **Note:** You can also download the **`DotSuite-APK`** artifact from any manual run in the [**Actions**](https://github.com/touhidhtonu/nothing-dotsuite/actions) tab.
 
 ### Build from Source
 

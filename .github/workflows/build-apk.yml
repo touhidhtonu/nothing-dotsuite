@@ -1,8 +1,6 @@
-name: Build Debug APK
+name: Build DotSuite APK
 
 on:
-  push:
-    branches: [ main, master ]
   workflow_dispatch:
 
 jobs:
@@ -35,11 +33,10 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
-          name: NothingGlassDock-debug-apk
+          name: DotSuite-APK
           path: DotSuite.apk
 
       - name: Publish Latest Release APK
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
