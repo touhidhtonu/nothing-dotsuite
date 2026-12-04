@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -22,13 +24,27 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.14.2'
+          gradle-version: '9.9.3'
 
       - name: Build Debug APK
         run: gradle assembleDebug --no-daemon
+
+      - name: Rename APK for Release
+        run: cp app/build/outputs/apk/debug/app-debug.apk DotSuite.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
         with:
           name: NothingGlassDock-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: DotSuite.apk
+
+      - name: Publish Latest Release APK
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest DotSuite.apk --clobber
+          else
+            gh release create latest DotSuite.apk --title "DotSuite Latest Build" --notes "Automated APK build for Nothing OS."
+          fi

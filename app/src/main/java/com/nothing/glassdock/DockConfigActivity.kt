@@ -330,6 +330,22 @@ class DockConfigActivity : AppCompatActivity() {
                 applyWidgetAndFinish()
             }
         }
+
+        findViewById<Button>(R.id.btn_codium_link).setOnClickListener {
+            openUrl("https://codiumdigital.com")
+        }
+
+        findViewById<Button>(R.id.btn_github_link).setOnClickListener {
+            openUrl("https://github.com/touhidhtonu/nothing-dotsuite")
+        }
+    }
+
+    private fun openUrl(url: String) {
+        runCatching {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        }.onFailure {
+            Toast.makeText(this, "No browser found", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun hasWallpaperReadPermission(): Boolean {

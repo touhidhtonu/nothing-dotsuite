@@ -30,8 +30,14 @@ An open-source, lightweight customization & widget suite crafted for **Nothing O
 
 ## Download & Install
 
+### Direct APK Download (Recommended)
+👉 [**Download Latest DotSuite.apk**](https://github.com/touhidhtonu/nothing-dotsuite/releases/latest/download/DotSuite.apk)
+
+Or browse all releases on the [**Releases Page**](https://github.com/touhidhtonu/nothing-dotsuite/releases).
+
+### From GitHub Actions Artifacts
 1. Go to [**GitHub Actions**](https://github.com/touhidhtonu/nothing-dotsuite/actions) and open the latest **Build Debug APK** run.
-2. Download the **`NothingGlassDock-debug-apk`** artifact, unzip it, and install `app-debug.apk` on your phone.
+2. Download the **`NothingGlassDock-debug-apk`** artifact and install `DotSuite.apk` on your phone.
 
 ### Build from Source
 
@@ -48,7 +54,7 @@ Or open the project directly in **Android Studio** (JDK 17, Android SDK 35).
 
 ```text
 .
-├── .github/workflows/build-apk.yml        # CI workflow (JDK 17 + Gradle 8.14.2)
+├── .github/workflows/build-apk.yml        # CI workflow (JDK 17 + Gradle 9.9.3)
 ├── app/src/main/
 │   ├── AndroidManifest.xml
 │   ├── java/com/nothing/glassdock/
@@ -77,6 +83,10 @@ Or open the project directly in **Android Studio** (JDK 17, Android SDK 35).
 ## Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## Credits
+
+Built as an open-source project for the Nothing OS community by **Touhid Hasan** — [Codium Digital](https://codiumdigital.com).
 
 ## License
 
