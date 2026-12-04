@@ -73,14 +73,6 @@ Or open the project directly in **Android Studio** (JDK 17, Android SDK 35).
 
 ---
 
-## Roadmap
-
-- [ ] Additional Nothing-inspired frosted glass widgets (Clock, Weather, Quick Toggles)
-- [ ] Export/import dock presets
-- [ ] Adaptive monochrome icon tinting inside the widget
-
----
-
 ## Contributing
 
 Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
