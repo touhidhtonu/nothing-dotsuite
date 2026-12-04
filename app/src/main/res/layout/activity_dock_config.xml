@@ -295,9 +295,132 @@
             android:layout_marginTop="24dp"
             android:backgroundTint="@color/nothing_red"
             android:fontFamily="monospace"
-            android:text="SAVE &amp; APPLY DOCK"
+            android:text="SAVE &amp; APPLY WIDGET"
             android:textColor="#FFFFFF"
             android:textStyle="bold" />
+
+        <!-- Bottom Dock Wallpaper Mode (for stock Nothing Launcher dock icons) -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="28dp"
+            android:background="@color/nothing_border" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFamily="monospace"
+            android:text="STOCK DOCK WALLPAPER MODE"
+            android:textColor="@color/text_primary"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="Put the iPhone glass pill directly behind your bottom Nothing dock icons by baking it into your Home Wallpaper."
+            android:textColor="@color/text_secondary"
+            android:textSize="12sp" />
+
+        <ImageView
+            android:id="@+id/preview_wallpaper_dock"
+            android:layout_width="match_parent"
+            android:layout_height="180dp"
+            android:layout_marginTop="12dp"
+            android:background="@color/nothing_surface"
+            android:contentDescription="Wallpaper dock preview"
+            android:scaleType="centerCrop" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_load_current_wp"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="Load Current Wallpaper"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_pick_wp_image"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pick Image"
+                android:textColor="@color/text_primary"
+                android:textSize="12sp"
+                app:strokeColor="@color/nothing_border" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/label_wp_bottom"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Dock Bottom Offset: 3.2%"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp" />
+
+        <SeekBar
+            android:id="@+id/seek_wp_bottom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="120"
+            android:progress="22" />
+
+        <TextView
+            android:id="@+id/label_wp_height"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Dock Height: 7.2%"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp" />
+
+        <SeekBar
+            android:id="@+id/seek_wp_height"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="80"
+            android:progress="27" />
+
+        <TextView
+            android:id="@+id/label_wp_margin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="Dock Side Margin: 4.5%"
+            android:textColor="@color/text_primary"
+            android:textSize="13sp" />
+
+        <SeekBar
+            android:id="@+id/seek_wp_margin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:max="100"
+            android:progress="25" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_set_wallpaper"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="20dp"
+            android:backgroundTint="@color/nothing_surface"
+            android:fontFamily="monospace"
+            android:text="SET AS HOME WALLPAPER"
+            android:textColor="@color/text_primary"
+            android:textStyle="bold"
+            app:strokeColor="@color/nothing_red"
+            app:strokeWidth="1.5dp" />
 
     </LinearLayout>
 </ScrollView>

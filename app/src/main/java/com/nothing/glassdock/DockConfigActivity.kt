@@ -1,12 +1,21 @@
 package com.nothing.glassdock
 
+import android.Manifest
+import android.app.WallpaperManager
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Shader
 import android.graphics.drawable.Drawable
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -25,6 +34,7 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.google.android.material.chip.ChipGroup
 import java.io.FileOutputStream
 
@@ -46,12 +56,54 @@ class DockConfigActivity : AppCompatActivity() {
     private lateinit var labelRadius: TextView
     private lateinit var labelBlur: TextView
 
+    // Stock Dock Wallpaper Mode views & state
+    private lateinit var previewWallpaperDock: ImageView
+    private lateinit var seekWpBottom: SeekBar
+    private lateinit var seekWpHeight: SeekBar
+    private lateinit var seekWpMargin: SeekBar
+    private lateinit var labelWpBottom: TextView
+    private lateinit var labelWpHeight: TextView
+    private lateinit var labelWpMargin: TextView
+
+    private var baseWallpaperBitmap: Bitmap? = null
+    private var wpBottomPercent = 3.2f
+    private var wpHeightPercent = 7.2f
+    private var wpMarginPercent = 4.5f
+
     private val pickWallpaperLauncher = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
     ) { uri: Uri? ->
         if (uri != null) {
             saveCroppedDockWallpaper(uri)
             renderPreview()
+        }
+    }
+
+    private val pickFullWallpaperLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            loadBitmapFromUri(uri)?.let { bmp ->
+                baseWallpaperBitmap = bmp
+                renderWallpaperDockPreview()
+            }
+        }
+    }
+
+    private val requestWallpaperReadPerm = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            tryLoadSystemWallpaper()
+        } else {
+            Toast.makeText(
+                this,
+                "Permission denied — pick a screenshot or image instead",
+                Toast.LENGTH_SHORT
+            ).show()
+            pickFullWallpaperLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
         }
     }
 
@@ -103,6 +155,14 @@ class DockConfigActivity : AppCompatActivity() {
         labelOpacity = findViewById(R.id.label_opacity)
         labelRadius = findViewById(R.id.label_radius)
         labelBlur = findViewById(R.id.label_blur)
+
+        previewWallpaperDock = findViewById(R.id.preview_wallpaper_dock)
+        seekWpBottom = findViewById(R.id.seek_wp_bottom)
+        seekWpHeight = findViewById(R.id.seek_wp_height)
+        seekWpMargin = findViewById(R.id.seek_wp_margin)
+        labelWpBottom = findViewById(R.id.label_wp_bottom)
+        labelWpHeight = findViewById(R.id.label_wp_height)
+        labelWpMargin = findViewById(R.id.label_wp_margin)
     }
 
     private fun syncUiFromConfig() {
@@ -195,11 +255,157 @@ class DockConfigActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_apply).setOnClickListener {
             applyAndFinish()
         }
+
+        setupWallpaperDockListeners()
+        renderWallpaperDockPreview()
+    }
+
+    private fun setupWallpaperDockListeners() {
+        val wpSliderListener = object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                if (!fromUser) return
+                wpBottomPercent = 1.0f + (seekWpBottom.progress / 10f)
+                wpHeightPercent = 4.5f + (seekWpHeight.progress / 10f)
+                wpMarginPercent = 2.0f + (seekWpMargin.progress / 10f)
+                labelWpBottom.text = "Dock Bottom Offset: %.1f%%".format(wpBottomPercent)
+                labelWpHeight.text = "Dock Height: %.1f%%".format(wpHeightPercent)
+                labelWpMargin.text = "Dock Side Margin: %.1f%%".format(wpMarginPercent)
+                renderWallpaperDockPreview()
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        }
+        seekWpBottom.setOnSeekBarChangeListener(wpSliderListener)
+        seekWpHeight.setOnSeekBarChangeListener(wpSliderListener)
+        seekWpMargin.setOnSeekBarChangeListener(wpSliderListener)
+
+        findViewById<Button>(R.id.btn_load_current_wp).setOnClickListener {
+            val perm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                Manifest.permission.READ_MEDIA_IMAGES
+            } else {
+                Manifest.permission.READ_EXTERNAL_STORAGE
+            }
+            if (ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
+                tryLoadSystemWallpaper()
+            } else {
+                requestWallpaperReadPerm.launch(perm)
+            }
+        }
+
+        findViewById<Button>(R.id.btn_pick_wp_image).setOnClickListener {
+            pickFullWallpaperLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
+
+        findViewById<Button>(R.id.btn_set_wallpaper).setOnClickListener {
+            applyGlassDockWallpaper()
+        }
+    }
+
+    private fun tryLoadSystemWallpaper() {
+        runCatching {
+            val wm = WallpaperManager.getInstance(this)
+            val drawable = wm.drawable
+            if (drawable != null) {
+                val w = drawable.intrinsicWidth.coerceAtLeast(1080)
+                val h = drawable.intrinsicHeight.coerceAtLeast(2400)
+                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                val c = Canvas(bmp)
+                drawable.setBounds(0, 0, w, h)
+                drawable.draw(c)
+                baseWallpaperBitmap = bmp
+                renderWallpaperDockPreview()
+                Toast.makeText(this, "Current wallpaper loaded!", Toast.LENGTH_SHORT).show()
+            } else {
+                throw IllegalStateException("No static wallpaper drawable")
+            }
+        }.onFailure {
+            Toast.makeText(
+                this,
+                "Nothing OS restricts direct wallpaper read. Take a screenshot of an empty home page & pick it!",
+                Toast.LENGTH_LONG
+            ).show()
+            pickFullWallpaperLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
+    }
+
+    private fun loadBitmapFromUri(uri: Uri): Bitmap? {
+        return runCatching {
+            contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
+        }.getOrNull()
+    }
+
+    private fun getOrCreateBaseWallpaper(): Bitmap {
+        baseWallpaperBitmap?.let { return it }
+        // Fallback Nothing-inspired dark gradient if user hasn't loaded a wallpaper yet
+        val bmp = Bitmap.createBitmap(1080, 2400, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bmp)
+        val paint = Paint().apply {
+            shader = LinearGradient(
+                0f, 0f, 1080f, 2400f,
+                intArrayOf(Color.parseColor("#111115"), Color.parseColor("#1E1E24"), Color.parseColor("#0A0A0D")),
+                null,
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(0f, 0f, 1080f, 2400f, paint)
+        return bmp
+    }
+
+    private fun renderWallpaperDockPreview() {
+        val base = getOrCreateBaseWallpaper()
+        val full = GlassRenderer.renderWallpaperWithGlassDock(
+            context = this,
+            baseWallpaper = base,
+            config = config,
+            screenWidth = 720,
+            screenHeight = 1600,
+            bottomOffsetPercent = wpBottomPercent,
+            dockHeightPercent = wpHeightPercent,
+            sideMarginPercent = wpMarginPercent
+        )
+        // Show the bottom 30% of the wallpaper so the user can clearly see the dock pill
+        val cropY = (full.height * 0.70f).toInt()
+        val bottomCrop = Bitmap.createBitmap(full, 0, cropY, full.width, full.height - cropY)
+        full.recycle()
+        previewWallpaperDock.setImageBitmap(bottomCrop)
+    }
+
+    private fun applyGlassDockWallpaper() {
+        val dm = resources.displayMetrics
+        val screenW = dm.widthPixels.coerceAtLeast(1080)
+        val screenH = dm.heightPixels.coerceAtLeast(2400)
+        val base = getOrCreateBaseWallpaper()
+
+        val baked = GlassRenderer.renderWallpaperWithGlassDock(
+            context = this,
+            baseWallpaper = base,
+            config = config,
+            screenWidth = screenW,
+            screenHeight = screenH,
+            bottomOffsetPercent = wpBottomPercent,
+            dockHeightPercent = wpHeightPercent,
+            sideMarginPercent = wpMarginPercent
+        )
+
+        runCatching {
+            val wm = WallpaperManager.getInstance(this)
+            wm.setBitmap(baked, null, true, WallpaperManager.FLAG_SYSTEM)
+            Toast.makeText(this, "Glass Dock Wallpaper applied!", Toast.LENGTH_LONG).show()
+        }.onFailure {
+            Toast.makeText(this, "Failed to set wallpaper: ${it.message}", Toast.LENGTH_LONG).show()
+        }
+        baked.recycle()
     }
 
     private fun renderPreview() {
         val bg = GlassRenderer.renderDockBackground(this, appWidgetId, config)
         previewBg.setImageBitmap(bg)
+        renderWallpaperDockPreview()
 
         val pm = packageManager
         previewSlots.forEachIndexed { idx, img ->

@@ -130,6 +130,127 @@ object GlassRenderer {
         return output
     }
 
+    /**
+     * Bakes an iPhone-style frosted glass dock pill directly onto the bottom of a full-screen
+     * wallpaper bitmap so the stock Nothing OS dock icons sit inside the glass dock.
+     */
+    fun renderWallpaperWithGlassDock(
+        context: Context,
+        baseWallpaper: Bitmap,
+        config: DockConfig,
+        screenWidth: Int,
+        screenHeight: Int,
+        bottomOffsetPercent: Float,
+        dockHeightPercent: Float,
+        sideMarginPercent: Float
+    ): Bitmap {
+        val w = screenWidth.coerceIn(720, 1440)
+        val h = screenHeight.coerceIn(1280, 3200)
+
+        // Center-crop baseWallpaper to target screen aspect ratio
+        val scale = max(w.toFloat() / baseWallpaper.width, h.toFloat() / baseWallpaper.height)
+        val scaledW = (baseWallpaper.width * scale).toInt()
+        val scaledH = (baseWallpaper.height * scale).toInt()
+        val scaled = Bitmap.createScaledBitmap(baseWallpaper, scaledW, scaledH, true)
+        val cropX = ((scaledW - w) / 2).coerceAtLeast(0)
+        val cropY = ((scaledH - h) / 2).coerceAtLeast(0)
+        val output = Bitmap.createBitmap(scaled, cropX, cropY, w, h).copy(Bitmap.Config.ARGB_8888, true)
+        if (scaled !== baseWallpaper) scaled.recycle()
+
+        val marginX = (w * (sideMarginPercent / 100f)).toInt()
+        val dockW = (w - marginX * 2).coerceAtLeast(300)
+        val dockH = (h * (dockHeightPercent / 100f)).toInt().coerceIn(100, 360)
+        val bottomMargin = (h * (bottomOffsetPercent / 100f)).toInt()
+        val dockTop = (h - bottomMargin - dockH).coerceAtLeast(0)
+        val dockLeft = marginX
+
+        // Crop the exact region behind the dock and blur it
+        val region = Bitmap.createBitmap(output, dockLeft, dockTop, dockW, dockH)
+        val small = Bitmap.createScaledBitmap(region, (dockW / 2).coerceAtLeast(160), (dockH / 2).coerceAtLeast(50), true)
+        val blurredSmall = stackBlur(small, config.blurRadius)
+        val blurredRegion = Bitmap.createScaledBitmap(blurredSmall, dockW, dockH, true)
+        region.recycle()
+        if (small !== blurredSmall) small.recycle()
+        blurredSmall.recycle()
+
+        val canvas = Canvas(output)
+        val density = context.resources.displayMetrics.density
+        val radiusPx = min(dockH / 2f, config.cornerRadiusDp * density * (w / 1080f))
+        val rect = RectF(
+            dockLeft.toFloat(),
+            dockTop.toFloat(),
+            (dockLeft + dockW).toFloat(),
+            (dockTop + dockH).toFloat()
+        )
+
+        val clipPath = Path().apply {
+            addRoundRect(rect, radiusPx, radiusPx, Path.Direction.CW)
+        }
+
+        canvas.save()
+        canvas.clipPath(clipPath)
+        canvas.drawBitmap(blurredRegion, rect.left, rect.top, null)
+        blurredRegion.recycle()
+
+        val alphaFactor = config.opacityPercent / 100f
+        val (topColor, bottomColor, borderTop, borderBottom) = when (config.style) {
+            GlassStyle.LIGHT_FROST -> Quad(
+                Color.argb((alphaFactor * 165).toInt().coerceIn(20, 230), 255, 255, 255),
+                Color.argb((alphaFactor * 115).toInt().coerceIn(15, 200), 235, 240, 248),
+                Color.argb(180, 255, 255, 255),
+                Color.argb(60, 255, 255, 255)
+            )
+            GlassStyle.DARK_FROST -> Quad(
+                Color.argb((alphaFactor * 185).toInt().coerceIn(25, 235), 36, 36, 42),
+                Color.argb((alphaFactor * 205).toInt().coerceIn(30, 245), 18, 18, 22),
+                Color.argb(120, 255, 255, 255),
+                Color.argb(35, 255, 255, 255)
+            )
+            GlassStyle.ULTRA_CLEAR -> Quad(
+                Color.argb((alphaFactor * 95).toInt().coerceIn(12, 160), 255, 255, 255),
+                Color.argb((alphaFactor * 60).toInt().coerceIn(8, 130), 245, 245, 250),
+                Color.argb(155, 255, 255, 255),
+                Color.argb(45, 255, 255, 255)
+            )
+            GlassStyle.NOTHING_FROST -> Quad(
+                Color.argb((alphaFactor * 195).toInt().coerceIn(30, 235), 24, 24, 28),
+                Color.argb((alphaFactor * 215).toInt().coerceIn(35, 245), 12, 12, 14),
+                Color.argb(125, 255, 255, 255),
+                Color.argb(70, 215, 25, 32)
+            )
+        }
+
+        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(0f, rect.top, 0f, rect.bottom, topColor, bottomColor, Shader.TileMode.CLAMP)
+        }
+        canvas.drawRect(rect, fillPaint)
+
+        val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f, rect.top, 0f, rect.top + dockH * 0.28f,
+                Color.argb(55, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(rect.left, rect.top, rect.right, rect.top + dockH * 0.28f, highlightPaint)
+        canvas.restore()
+
+        val strokeWidth = max(2f, density * 1.15f)
+        val borderRect = RectF(
+            rect.left + strokeWidth / 2f,
+            rect.top + strokeWidth / 2f,
+            rect.right - strokeWidth / 2f,
+            rect.bottom - strokeWidth / 2f
+        )
+        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            this.strokeWidth = strokeWidth
+            shader = LinearGradient(0f, borderRect.top, 0f, borderRect.bottom, borderTop, borderBottom, Shader.TileMode.CLAMP)
+        }
+        canvas.drawRoundRect(borderRect, radiusPx, radiusPx, borderPaint)
+
+        return output
+    }
+
     fun drawableToBitmap(drawable: Drawable, sizePx: Int = 144): Bitmap {
         if (drawable is BitmapDrawable && drawable.bitmap != null) {
             return Bitmap.createScaledBitmap(drawable.bitmap, sizePx, sizePx, true)
