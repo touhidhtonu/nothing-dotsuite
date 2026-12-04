@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="nothing_bg">#0D0D0F</color>
-    <color name="nothing_surface">#18181C</color>
-    <color name="nothing_border">#2E2E34</color>
+    <color name="nothing_bg">#0A0A0D</color>
+    <color name="nothing_surface">#141419</color>
+    <color name="nothing_surface_elevated">#1C1C23</color>
+    <color name="nothing_border">#2A2A33</color>
     <color name="nothing_red">#D71920</color>
     <color name="text_primary">#F5F5F7</color>
-    <color name="text_secondary">#9A9AA4</color>
+    <color name="text_secondary">#9898A3</color>
 </resources>

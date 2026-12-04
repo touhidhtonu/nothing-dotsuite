@@ -2,6 +2,8 @@
 <resources>
     <style name="Theme.NothingGlassDock" parent="Theme.Material3.Dark.NoActionBar">
         <item name="colorPrimary">@color/nothing_red</item>
+        <item name="colorSecondary">@color/nothing_red</item>
+        <item name="colorSurface">@color/nothing_surface</item>
         <item name="android:windowBackground">@color/nothing_bg</item>
         <item name="android:statusBarColor">@color/nothing_bg</item>
         <item name="android:navigationBarColor">@color/nothing_bg</item>

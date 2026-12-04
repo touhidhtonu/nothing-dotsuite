@@ -17,6 +17,8 @@ import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
@@ -26,8 +28,8 @@ import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.ListView
-import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.PickVisualMediaRequest
@@ -35,32 +37,40 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.slider.Slider
 import java.io.FileOutputStream
 
 class DockConfigActivity : AppCompatActivity() {
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var isConfigureLaunch = false
+    private var isWallpaperMode = true
+    private var awaitingAllFilesPermission = false
 
     private lateinit var config: DockConfig
 
+    private lateinit var modeToggleGroup: MaterialButtonToggleGroup
+    private lateinit var sectionWallpaperMode: LinearLayout
+    private lateinit var sectionWidgetMode: LinearLayout
+    private lateinit var btnPrimaryAction: MaterialButton
+
     private lateinit var previewBg: ImageView
     private lateinit var previewSlots: List<ImageView>
-    private lateinit var slotButtons: List<Button>
     private lateinit var chipGroupStyle: ChipGroup
-    private lateinit var seekOpacity: SeekBar
-    private lateinit var seekRadius: SeekBar
-    private lateinit var seekBlur: SeekBar
+    private lateinit var sliderOpacity: Slider
+    private lateinit var sliderRadius: Slider
+    private lateinit var sliderBlur: Slider
     private lateinit var labelOpacity: TextView
     private lateinit var labelRadius: TextView
     private lateinit var labelBlur: TextView
 
-    // Stock Dock Wallpaper Mode views & state
     private lateinit var previewWallpaperDock: ImageView
-    private lateinit var seekWpBottom: SeekBar
-    private lateinit var seekWpHeight: SeekBar
-    private lateinit var seekWpMargin: SeekBar
+    private lateinit var sliderWpBottom: Slider
+    private lateinit var sliderWpHeight: Slider
+    private lateinit var sliderWpMargin: Slider
     private lateinit var labelWpBottom: TextView
     private lateinit var labelWpHeight: TextView
     private lateinit var labelWpMargin: TextView
@@ -90,20 +100,13 @@ class DockConfigActivity : AppCompatActivity() {
         }
     }
 
-    private val requestWallpaperReadPerm = registerForActivityResult(
+    private val requestLegacyReadPerm = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
         if (granted) {
             tryLoadSystemWallpaper()
         } else {
-            Toast.makeText(
-                this,
-                "Permission denied — pick a screenshot or image instead",
-                Toast.LENGTH_SHORT
-            ).show()
-            pickFullWallpaperLauncher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-            )
+            Toast.makeText(this, "Permission denied", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -118,9 +121,9 @@ class DockConfigActivity : AppCompatActivity() {
         ) ?: AppWidgetManager.INVALID_APPWIDGET_ID
 
         isConfigureLaunch = appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID
+        isWallpaperMode = !isConfigureLaunch
 
         if (!isConfigureLaunch) {
-            // Launched from app drawer: edit existing widget if present, else use ID 0 for preview/pinning
             val mgr = AppWidgetManager.getInstance(this)
             val ids = mgr.getAppWidgetIds(ComponentName(this, GlassDockWidgetProvider::class.java))
             appWidgetId = if (ids.isNotEmpty()) ids[0] else 0
@@ -131,10 +134,31 @@ class DockConfigActivity : AppCompatActivity() {
         bindViews()
         syncUiFromConfig()
         setupListeners()
+        updateModeVisibility()
+
+        // Auto-load stock wallpaper silently if permission is already granted
+        if (hasWallpaperReadPermission()) {
+            tryLoadSystemWallpaper(silent = true)
+        }
         renderPreview()
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (awaitingAllFilesPermission) {
+            awaitingAllFilesPermission = false
+            if (hasWallpaperReadPermission()) {
+                tryLoadSystemWallpaper(silent = false)
+            }
+        }
+    }
+
     private fun bindViews() {
+        modeToggleGroup = findViewById(R.id.mode_toggle_group)
+        sectionWallpaperMode = findViewById(R.id.section_wallpaper_mode)
+        sectionWidgetMode = findViewById(R.id.section_widget_mode)
+        btnPrimaryAction = findViewById(R.id.btn_primary_action)
+
         previewBg = findViewById(R.id.preview_glass_bg)
         previewSlots = listOf(
             findViewById(R.id.preview_slot_1),
@@ -142,30 +166,26 @@ class DockConfigActivity : AppCompatActivity() {
             findViewById(R.id.preview_slot_3),
             findViewById(R.id.preview_slot_4)
         )
-        slotButtons = listOf(
-            findViewById(R.id.btn_slot_1),
-            findViewById(R.id.btn_slot_2),
-            findViewById(R.id.btn_slot_3),
-            findViewById(R.id.btn_slot_4)
-        )
         chipGroupStyle = findViewById(R.id.chip_group_style)
-        seekOpacity = findViewById(R.id.seek_opacity)
-        seekRadius = findViewById(R.id.seek_radius)
-        seekBlur = findViewById(R.id.seek_blur)
+        sliderOpacity = findViewById(R.id.slider_opacity)
+        sliderRadius = findViewById(R.id.slider_radius)
+        sliderBlur = findViewById(R.id.slider_blur)
         labelOpacity = findViewById(R.id.label_opacity)
         labelRadius = findViewById(R.id.label_radius)
         labelBlur = findViewById(R.id.label_blur)
 
         previewWallpaperDock = findViewById(R.id.preview_wallpaper_dock)
-        seekWpBottom = findViewById(R.id.seek_wp_bottom)
-        seekWpHeight = findViewById(R.id.seek_wp_height)
-        seekWpMargin = findViewById(R.id.seek_wp_margin)
+        sliderWpBottom = findViewById(R.id.slider_wp_bottom)
+        sliderWpHeight = findViewById(R.id.slider_wp_height)
+        sliderWpMargin = findViewById(R.id.slider_wp_margin)
         labelWpBottom = findViewById(R.id.label_wp_bottom)
         labelWpHeight = findViewById(R.id.label_wp_height)
         labelWpMargin = findViewById(R.id.label_wp_margin)
     }
 
     private fun syncUiFromConfig() {
+        modeToggleGroup.check(if (isWallpaperMode) R.id.btn_mode_wallpaper else R.id.btn_mode_widget)
+
         val chipId = when (config.style) {
             GlassStyle.LIGHT_FROST -> R.id.chip_light
             GlassStyle.DARK_FROST -> R.id.chip_dark
@@ -174,39 +194,38 @@ class DockConfigActivity : AppCompatActivity() {
         }
         chipGroupStyle.check(chipId)
 
-        seekOpacity.progress = (config.opacityPercent - 5).coerceIn(0, 85)
-        seekRadius.progress = (config.cornerRadiusDp - 6).coerceIn(0, 34)
-        seekBlur.progress = (config.blurRadius - 1).coerceIn(0, 24)
-
+        sliderOpacity.value = config.opacityPercent.toFloat().coerceIn(5f, 90f)
+        sliderRadius.value = config.cornerRadiusDp.toFloat().coerceIn(6f, 40f)
+        sliderBlur.value = config.blurRadius.toFloat().coerceIn(1f, 25f)
         updateLabels()
-        updateSlotButtons()
     }
 
     private fun updateLabels() {
-        labelOpacity.text = "Glass Opacity: ${config.opacityPercent}%"
+        labelOpacity.text = "Opacity: ${config.opacityPercent}%"
         labelRadius.text = "Corner Radius: ${config.cornerRadiusDp}dp"
-        labelBlur.text = "Wallpaper Blur: ${config.blurRadius}"
+        labelBlur.text = "Frost Blur: ${config.blurRadius}"
     }
 
-    private fun updateSlotButtons() {
-        val pm = packageManager
-        slotButtons.forEachIndexed { idx, btn ->
-            val pkg = config.slots.getOrNull(idx)
-            val label = if (pkg != null) {
-                runCatching {
-                    val info = pm.getApplicationInfo(pkg, 0)
-                    pm.getApplicationLabel(info).toString()
-                }.getOrDefault("App ${idx + 1}")
-            } else {
-                "Pick App"
-            }
-            btn.text = label
+    private fun updateModeVisibility() {
+        sectionWallpaperMode.visibility = if (isWallpaperMode) View.VISIBLE else View.GONE
+        sectionWidgetMode.visibility = if (isWallpaperMode) View.GONE else View.VISIBLE
+        btnPrimaryAction.text = if (isWallpaperMode) {
+            "APPLY TO HOME WALLPAPER"
+        } else {
+            "SAVE & APPLY WIDGET"
         }
     }
 
     private fun setupListeners() {
-        slotButtons.forEachIndexed { index, button ->
-            button.setOnClickListener { showAppPicker(index) }
+        modeToggleGroup.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (!isChecked) return@addOnButtonCheckedListener
+            isWallpaperMode = checkedId == R.id.btn_mode_wallpaper
+            updateModeVisibility()
+        }
+
+        // Tap any icon directly in the widget preview to change that app slot
+        previewSlots.forEachIndexed { index, img ->
+            img.setOnClickListener { showAppPicker(index) }
         }
 
         chipGroupStyle.setOnCheckedStateChangeListener { _, checkedIds ->
@@ -221,24 +240,43 @@ class DockConfigActivity : AppCompatActivity() {
             renderPreview()
         }
 
-        val sliderListener = object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                config = config.copy(
-                    opacityPercent = seekOpacity.progress + 5,
-                    cornerRadiusDp = seekRadius.progress + 6,
-                    blurRadius = seekBlur.progress + 1
-                )
-                updateLabels()
-                renderPreview()
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        val glassSliderListener = Slider.OnChangeListener { _, _, fromUser ->
+            if (!fromUser) return@OnChangeListener
+            config = config.copy(
+                opacityPercent = sliderOpacity.value.toInt(),
+                cornerRadiusDp = sliderRadius.value.toInt(),
+                blurRadius = sliderBlur.value.toInt()
+            )
+            updateLabels()
+            renderPreview()
         }
-        seekOpacity.setOnSeekBarChangeListener(sliderListener)
-        seekRadius.setOnSeekBarChangeListener(sliderListener)
-        seekBlur.setOnSeekBarChangeListener(sliderListener)
+        sliderOpacity.addOnChangeListener(glassSliderListener)
+        sliderRadius.addOnChangeListener(glassSliderListener)
+        sliderBlur.addOnChangeListener(glassSliderListener)
+
+        val wpSliderListener = Slider.OnChangeListener { _, _, fromUser ->
+            if (!fromUser) return@OnChangeListener
+            wpBottomPercent = sliderWpBottom.value
+            wpHeightPercent = sliderWpHeight.value
+            wpMarginPercent = sliderWpMargin.value
+            labelWpBottom.text = "Bottom Offset: %.1f%%".format(wpBottomPercent)
+            labelWpHeight.text = "Dock Height: %.1f%%".format(wpHeightPercent)
+            labelWpMargin.text = "Side Margin: %.1f%%".format(wpMarginPercent)
+            renderWallpaperDockPreview()
+        }
+        sliderWpBottom.addOnChangeListener(wpSliderListener)
+        sliderWpHeight.addOnChangeListener(wpSliderListener)
+        sliderWpMargin.addOnChangeListener(wpSliderListener)
+
+        findViewById<Button>(R.id.btn_load_current_wp).setOnClickListener {
+            requestAndLoadStockWallpaper()
+        }
+
+        findViewById<Button>(R.id.btn_pick_wp_image).setOnClickListener {
+            pickFullWallpaperLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
 
         findViewById<Button>(R.id.btn_pick_wallpaper).setOnClickListener {
             pickWallpaperLauncher.launch(
@@ -249,88 +287,118 @@ class DockConfigActivity : AppCompatActivity() {
         findViewById<Button>(R.id.btn_clear_wallpaper).setOnClickListener {
             DockPrefs.wallpaperFile(this, appWidgetId).delete()
             renderPreview()
-            Toast.makeText(this, "Wallpaper blur reset", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Widget blur reset", Toast.LENGTH_SHORT).show()
         }
 
-        findViewById<Button>(R.id.btn_apply).setOnClickListener {
-            applyAndFinish()
+        btnPrimaryAction.setOnClickListener {
+            if (isWallpaperMode) {
+                applyGlassDockWallpaper()
+            } else {
+                applyWidgetAndFinish()
+            }
         }
-
-        setupWallpaperDockListeners()
-        renderWallpaperDockPreview()
     }
 
-    private fun setupWallpaperDockListeners() {
-        val wpSliderListener = object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                if (!fromUser) return
-                wpBottomPercent = 1.0f + (seekWpBottom.progress / 10f)
-                wpHeightPercent = 4.5f + (seekWpHeight.progress / 10f)
-                wpMarginPercent = 2.0f + (seekWpMargin.progress / 10f)
-                labelWpBottom.text = "Dock Bottom Offset: %.1f%%".format(wpBottomPercent)
-                labelWpHeight.text = "Dock Height: %.1f%%".format(wpHeightPercent)
-                labelWpMargin.text = "Dock Side Margin: %.1f%%".format(wpMarginPercent)
-                renderWallpaperDockPreview()
-            }
-
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-        }
-        seekWpBottom.setOnSeekBarChangeListener(wpSliderListener)
-        seekWpHeight.setOnSeekBarChangeListener(wpSliderListener)
-        seekWpMargin.setOnSeekBarChangeListener(wpSliderListener)
-
-        findViewById<Button>(R.id.btn_load_current_wp).setOnClickListener {
-            val perm = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                Manifest.permission.READ_MEDIA_IMAGES
-            } else {
+    private fun hasWallpaperReadPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            Environment.isExternalStorageManager()
+        } else {
+            ContextCompat.checkSelfPermission(
+                this,
                 Manifest.permission.READ_EXTERNAL_STORAGE
-            }
-            if (ContextCompat.checkSelfPermission(this, perm) == PackageManager.PERMISSION_GRANTED) {
-                tryLoadSystemWallpaper()
-            } else {
-                requestWallpaperReadPerm.launch(perm)
-            }
-        }
-
-        findViewById<Button>(R.id.btn_pick_wp_image).setOnClickListener {
-            pickFullWallpaperLauncher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-            )
-        }
-
-        findViewById<Button>(R.id.btn_set_wallpaper).setOnClickListener {
-            applyGlassDockWallpaper()
+            ) == PackageManager.PERMISSION_GRANTED
         }
     }
 
-    private fun tryLoadSystemWallpaper() {
-        runCatching {
+    private fun requestAndLoadStockWallpaper() {
+        if (hasWallpaperReadPermission()) {
+            tryLoadSystemWallpaper(silent = false)
+            return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            AlertDialog.Builder(this)
+                .setTitle("Allow Stock Wallpaper Access")
+                .setMessage("Android 13–15 requires 'All files access' to read your active Nothing OS stock wallpaper directly without picking from Gallery.")
+                .setPositiveButton("Open Settings") { _, _ ->
+                    awaitingAllFilesPermission = true
+                    val intent = Intent(
+                        Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                        Uri.parse("package:$packageName")
+                    )
+                    startActivity(intent)
+                }
+                .setNegativeButton("Pick from Gallery") { _, _ ->
+                    pickFullWallpaperLauncher.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                }
+                .show()
+        } else {
+            requestLegacyReadPerm.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+    }
+
+    private fun tryLoadSystemWallpaper(silent: Boolean = false) {
+        val loaded = runCatching {
             val wm = WallpaperManager.getInstance(this)
-            val drawable = wm.drawable
-            if (drawable != null) {
-                val w = drawable.intrinsicWidth.coerceAtLeast(1080)
-                val h = drawable.intrinsicHeight.coerceAtLeast(2400)
-                val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-                val c = Canvas(bmp)
-                drawable.setBounds(0, 0, w, h)
-                drawable.draw(c)
-                baseWallpaperBitmap = bmp
-                renderWallpaperDockPreview()
-                Toast.makeText(this, "Current wallpaper loaded!", Toast.LENGTH_SHORT).show()
+            // 1. Try full-resolution wallpaper file descriptor first (API 24+)
+            val pfd = wm.getWallpaperFile(WallpaperManager.FLAG_SYSTEM)
+            if (pfd != null) {
+                pfd.use { fd ->
+                    BitmapFactory.decodeFileDescriptor(fd.fileDescriptor)
+                }
             } else {
-                throw IllegalStateException("No static wallpaper drawable")
+                // 2. Fallback to live wallpaper thumbnail or static drawable
+                val drawable = wm.wallpaperInfo?.loadThumbnail(packageManager) ?: wm.drawable
+                if (drawable != null) {
+                    val w = drawable.intrinsicWidth.coerceAtLeast(1080)
+                    val h = drawable.intrinsicHeight.coerceAtLeast(2400)
+                    val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                    val c = Canvas(bmp)
+                    drawable.setBounds(0, 0, w, h)
+                    drawable.draw(c)
+                    bmp
+                } else {
+                    null
+                }
             }
-        }.onFailure {
+        }.getOrNull()
+
+        if (loaded != null) {
+            baseWallpaperBitmap = loaded
+            renderWallpaperDockPreview()
+            if (!silent) {
+                Toast.makeText(this, "Stock wallpaper loaded!", Toast.LENGTH_SHORT).show()
+            }
+        } else if (!silent) {
             Toast.makeText(
                 this,
-                "Nothing OS restricts direct wallpaper read. Take a screenshot of an empty home page & pick it!",
+                "Could not read live/system wallpaper — try Gallery instead",
                 Toast.LENGTH_LONG
             ).show()
-            pickFullWallpaperLauncher.launch(
-                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-            )
         }
+    }
+
+    private fun renderPreview() {
+        val bg = GlassRenderer.renderDockBackground(this, appWidgetId, config)
+        previewBg.setImageBitmap(bg)
+
+        val pm = packageManager
+        previewSlots.forEachIndexed { idx, img ->
+            val pkg = config.slots.getOrNull(idx)
+            if (pkg != null) {
+                runCatching {
+                    img.setImageDrawable(pm.getApplicationIcon(pkg))
+                }.onFailure {
+                    img.setImageResource(R.drawable.ic_placeholder_app)
+                }
+            } else {
+                img.setImageResource(R.drawable.ic_placeholder_app)
+            }
+        }
+
+        renderWallpaperDockPreview()
     }
 
     private fun loadBitmapFromUri(uri: Uri): Bitmap? {
@@ -341,13 +409,12 @@ class DockConfigActivity : AppCompatActivity() {
 
     private fun getOrCreateBaseWallpaper(): Bitmap {
         baseWallpaperBitmap?.let { return it }
-        // Fallback Nothing-inspired dark gradient if user hasn't loaded a wallpaper yet
         val bmp = Bitmap.createBitmap(1080, 2400, Bitmap.Config.ARGB_8888)
         val canvas = Canvas(bmp)
         val paint = Paint().apply {
             shader = LinearGradient(
                 0f, 0f, 1080f, 2400f,
-                intArrayOf(Color.parseColor("#111115"), Color.parseColor("#1E1E24"), Color.parseColor("#0A0A0D")),
+                intArrayOf(Color.parseColor("#141418"), Color.parseColor("#23232A"), Color.parseColor("#0A0A0D")),
                 null,
                 Shader.TileMode.CLAMP
             )
@@ -368,14 +435,14 @@ class DockConfigActivity : AppCompatActivity() {
             dockHeightPercent = wpHeightPercent,
             sideMarginPercent = wpMarginPercent
         )
-        // Show the bottom 30% of the wallpaper so the user can clearly see the dock pill
-        val cropY = (full.height * 0.70f).toInt()
+        val cropY = (full.height * 0.72f).toInt()
         val bottomCrop = Bitmap.createBitmap(full, 0, cropY, full.width, full.height - cropY)
         full.recycle()
         previewWallpaperDock.setImageBitmap(bottomCrop)
     }
 
     private fun applyGlassDockWallpaper() {
+        DockPrefs.save(this, appWidgetId, config)
         val dm = resources.displayMetrics
         val screenW = dm.widthPixels.coerceAtLeast(1080)
         val screenH = dm.heightPixels.coerceAtLeast(2400)
@@ -395,38 +462,17 @@ class DockConfigActivity : AppCompatActivity() {
         runCatching {
             val wm = WallpaperManager.getInstance(this)
             wm.setBitmap(baked, null, true, WallpaperManager.FLAG_SYSTEM)
-            Toast.makeText(this, "Glass Dock Wallpaper applied!", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, "iPhone Glass Dock applied to Home Wallpaper!", Toast.LENGTH_LONG).show()
         }.onFailure {
             Toast.makeText(this, "Failed to set wallpaper: ${it.message}", Toast.LENGTH_LONG).show()
         }
         baked.recycle()
     }
 
-    private fun renderPreview() {
-        val bg = GlassRenderer.renderDockBackground(this, appWidgetId, config)
-        previewBg.setImageBitmap(bg)
-        renderWallpaperDockPreview()
-
-        val pm = packageManager
-        previewSlots.forEachIndexed { idx, img ->
-            val pkg = config.slots.getOrNull(idx)
-            if (pkg != null) {
-                runCatching {
-                    img.setImageDrawable(pm.getApplicationIcon(pkg))
-                }.onFailure {
-                    img.setImageResource(R.drawable.ic_placeholder_app)
-                }
-            } else {
-                img.setImageResource(R.drawable.ic_placeholder_app)
-            }
-        }
-    }
-
     private fun saveCroppedDockWallpaper(uri: Uri) {
         runCatching {
             contentResolver.openInputStream(uri)?.use { stream ->
                 val full = BitmapFactory.decodeStream(stream) ?: return
-                // Crop the bottom 16% of the wallpaper where the dock sits
                 val cropH = (full.height * 0.16f).toInt().coerceAtLeast(60)
                 val cropY = (full.height - cropH - (full.height * 0.03f).toInt()).coerceAtLeast(0)
                 val cropped = Bitmap.createBitmap(full, 0, cropY, full.width, cropH)
@@ -459,8 +505,8 @@ class DockConfigActivity : AppCompatActivity() {
             .distinctBy { it.packageName }
             .sortedBy { it.label.lowercase() }
 
-        val container = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
             setPadding(24, 20, 24, 8)
         }
         val searchBox = EditText(this).apply {
@@ -510,7 +556,6 @@ class DockConfigActivity : AppCompatActivity() {
             val updatedSlots = config.slots.toMutableList()
             updatedSlots[slotIndex] = selected.packageName
             config = config.copy(slots = updatedSlots)
-            updateSlotButtons()
             renderPreview()
             dialog.dismiss()
         }
@@ -518,7 +563,7 @@ class DockConfigActivity : AppCompatActivity() {
         dialog.show()
     }
 
-    private fun applyAndFinish() {
+    private fun applyWidgetAndFinish() {
         DockPrefs.save(this, appWidgetId, config)
         val mgr = AppWidgetManager.getInstance(this)
 
@@ -536,7 +581,7 @@ class DockConfigActivity : AppCompatActivity() {
                 DockPrefs.save(this, id, config)
                 GlassDockWidgetProvider.updateWidget(this, mgr, id)
             }
-            Toast.makeText(this, "Glass Dock updated!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Glass Dock Widget updated!", Toast.LENGTH_SHORT).show()
         } else if (mgr.isRequestPinAppWidgetSupported) {
             mgr.requestPinAppWidget(
                 ComponentName(this, GlassDockWidgetProvider::class.java),
