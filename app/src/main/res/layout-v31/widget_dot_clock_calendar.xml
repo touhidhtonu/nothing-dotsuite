@@ -18,13 +18,13 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="10dp">
+        android:paddingHorizontal="10dp"
+        android:paddingVertical="6dp">
 
         <!-- Left: Classic Numbered Analog Dial -->
         <AnalogClock
-            android:layout_width="116dp"
-            android:layout_height="116dp"
+            android:layout_width="146dp"
+            android:layout_height="146dp"
             android:dial="@drawable/clock_dial_numbered"
             android:hand_hour="@drawable/clock_hand_hour"
             android:hand_minute="@drawable/clock_hand_minute"
@@ -34,7 +34,7 @@
         <FrameLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="8dp"
             android:layout_weight="1">
 
             <ImageView

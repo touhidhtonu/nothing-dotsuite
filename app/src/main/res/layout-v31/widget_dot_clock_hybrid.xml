@@ -22,8 +22,8 @@
         android:paddingVertical="12dp">
 
         <AnalogClock
-            android:layout_width="102dp"
-            android:layout_height="102dp"
+            android:layout_width="126dp"
+            android:layout_height="126dp"
             android:dial="@drawable/clock_dial_nothing"
             android:hand_hour="@drawable/clock_hand_hour"
             android:hand_minute="@drawable/clock_hand_minute"

@@ -22,8 +22,8 @@
         android:paddingVertical="12dp">
 
         <AnalogClock
-            android:layout_width="102dp"
-            android:layout_height="102dp" />
+            android:layout_width="126dp"
+            android:layout_height="126dp" />
 
         <ImageView
             android:layout_width="1dp"

@@ -416,7 +416,7 @@
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Amber"
+                        android:text="Orange"
                         android:textColor="@color/nothing_toggle_text"
                         app:checkedIconVisible="false"
                         app:chipBackgroundColor="@color/nothing_toggle_bg"

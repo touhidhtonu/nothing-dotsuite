@@ -17,9 +17,9 @@ enum class ClockDesign(val label: String, val layoutRes: Int) {
 }
 
 enum class ClockAccent(val label: String, val colorInt: Int) {
+    AMBER("Orange", Color.parseColor("#FFAF00")),
     NOTHING_RED("Red", Color.parseColor("#D71920")),
     PURE_WHITE("White", Color.parseColor("#FFFFFF")),
-    AMBER("Amber", Color.parseColor("#FF9F0A")),
     ICE_BLUE("Blue", Color.parseColor("#38BDF8")),
     MATRIX_GREEN("Green", Color.parseColor("#22C55E"))
 }
@@ -54,10 +54,10 @@ data class DotClockConfig(
     val opacityPercent: Int = 54,
     val cornerRadiusDp: Int = 28,
     val blurRadius: Int = 18,
-    val accent: ClockAccent = ClockAccent.NOTHING_RED,
+    val accent: ClockAccent = ClockAccent.AMBER,
     val timeFormat: ClockTimeFormat = ClockTimeFormat.AUTO,
     val textMode: ClockTextMode = ClockTextMode.AUTO,
-    val weekStart: WeekStart = WeekStart.SUNDAY,
+    val weekStart: WeekStart = WeekStart.SATURDAY,
     val tapAction: ClockTapAction = ClockTapAction.OPEN_CLOCK,
     val showSeconds: Boolean = false,
     val showBattery: Boolean = true,
@@ -103,10 +103,10 @@ object DotClockPrefs {
             opacityPercent = prefs.getInt("${p}opacity", 54),
             cornerRadiusDp = prefs.getInt("${p}radius", 28),
             blurRadius = prefs.getInt("${p}blur", 18),
-            accent = loadEnum("accent", ClockAccent.NOTHING_RED, ClockAccent.values()),
+            accent = loadEnum("accent", ClockAccent.AMBER, ClockAccent.values()),
             timeFormat = loadEnum("time_fmt", ClockTimeFormat.AUTO, ClockTimeFormat.values()),
             textMode = loadEnum("text_mode", ClockTextMode.AUTO, ClockTextMode.values()),
-            weekStart = loadEnum("week_start", WeekStart.SUNDAY, WeekStart.values()),
+            weekStart = loadEnum("week_start", WeekStart.SATURDAY, WeekStart.values()),
             tapAction = loadEnum("tap_action", ClockTapAction.OPEN_CLOCK, ClockTapAction.values()),
             showSeconds = prefs.getBoolean("${p}sec", false),
             showBattery = prefs.getBoolean("${p}bat", true),

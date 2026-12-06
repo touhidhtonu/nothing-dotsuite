@@ -191,8 +191,8 @@ object GlassRenderer {
                 Color.argb((alphaFactor * 210).toInt().coerceIn(36, 242), 30, 30, 36),
                 Color.argb((alphaFactor * 195).toInt().coerceIn(30, 238), 16, 16, 20),
                 Color.argb((alphaFactor * 225).toInt().coerceIn(40, 248), 10, 10, 13),
-                Color.argb(145, 255, 255, 255),
-                Color.argb(95, 215, 25, 32)
+                Color.argb(150, 255, 255, 255),
+                Color.argb(45, 255, 255, 255)
             )
         }
 
