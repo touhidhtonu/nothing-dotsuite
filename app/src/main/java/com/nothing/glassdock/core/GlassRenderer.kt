@@ -122,7 +122,7 @@ object GlassRenderer {
             rect.bottom - strokeWidth / 2f
         )
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
+            this.style = Paint.Style.STROKE
             this.strokeWidth = strokeWidth
             shader = LinearGradient(
                 0f, borderRect.top, 0f, borderRect.bottom,
@@ -265,7 +265,7 @@ object GlassRenderer {
             rect.bottom - strokeWidth / 2f
         )
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            style = Paint.Style.STROKE
+            this.style = Paint.Style.STROKE
             this.strokeWidth = strokeWidth
             shader = LinearGradient(0f, borderRect.top, 0f, borderRect.bottom, borderTop, borderBottom, Shader.TileMode.CLAMP)
         }
