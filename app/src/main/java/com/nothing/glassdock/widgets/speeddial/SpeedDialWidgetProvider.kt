@@ -9,10 +9,11 @@ import android.view.View
 import android.widget.RemoteViews
 import com.nothing.glassdock.R
 import com.nothing.glassdock.core.BaseGlassWidgetProvider
+import com.nothing.glassdock.core.GlassRenderer
 
 /**
  * One-Tap Speed Dial & Emergency (ICE) Glass Widget.
- * Lets users call or WhatsApp up to 3 top contacts in one tap, with Blood Group & ICE number.
+ * Lets users call or WhatsApp up to 3 top contacts in one tap, with Blood Group & SOS number.
  */
 class SpeedDialWidgetProvider : BaseGlassWidgetProvider() {
 
@@ -28,11 +29,13 @@ class SpeedDialWidgetProvider : BaseGlassWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetId: Int
     ) {
-        updateWidget(context, appWidgetManager, appWidgetId, this)
+        updateWidget(context, appWidgetManager, appWidgetId)
     }
 
     companion object {
+        private val AVATAR_IDS = intArrayOf(R.id.sd_avatar_1, R.id.sd_avatar_2, R.id.sd_avatar_3)
         private val NAME_IDS = intArrayOf(R.id.sd_name_1, R.id.sd_name_2, R.id.sd_name_3)
+        private val SUB_IDS = intArrayOf(R.id.sd_sub_1, R.id.sd_sub_2, R.id.sd_sub_3)
         private val CALL_IDS = intArrayOf(R.id.sd_call_1, R.id.sd_call_2, R.id.sd_call_3)
         private val WA_IDS = intArrayOf(R.id.sd_wa_1, R.id.sd_wa_2, R.id.sd_wa_3)
         private val ROW_IDS = intArrayOf(R.id.sd_row_1, R.id.sd_row_2, R.id.sd_row_3)
@@ -40,19 +43,15 @@ class SpeedDialWidgetProvider : BaseGlassWidgetProvider() {
         fun updateWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,
-            appWidgetId: Int,
-            provider: BaseGlassWidgetProvider? = null
+            appWidgetId: Int
         ) {
             val config = SpeedDialPrefs.load(context, appWidgetId)
             val views = RemoteViews(context.packageName, R.layout.widget_speed_dial)
 
-            val bgBitmap = if (provider != null) {
-                // Use shared BaseGlassWidgetProvider renderer
+            views.setImageViewBitmap(
+                R.id.sd_glass_bg,
                 SpeedDialBgHelper.render(context, appWidgetManager, appWidgetId, config)
-            } else {
-                SpeedDialBgHelper.render(context, appWidgetManager, appWidgetId, config)
-            }
-            views.setImageViewBitmap(R.id.sd_glass_bg, bgBitmap)
+            )
 
             // Blood group + ICE emergency pill
             views.setTextViewText(R.id.sd_blood_badge, config.bloodGroup)
@@ -91,8 +90,14 @@ class SpeedDialWidgetProvider : BaseGlassWidgetProvider() {
                 val contact = config.contacts.getOrNull(i)
                 val name = contact?.name?.ifBlank { "Contact ${i + 1}" } ?: "Contact ${i + 1}"
                 val phone = contact?.phone.orEmpty()
+                val initial = name.firstOrNull()?.uppercaseChar()?.toString() ?: "?"
 
+                views.setTextViewText(AVATAR_IDS[i], initial)
                 views.setTextViewText(NAME_IDS[i], name)
+                views.setTextViewText(
+                    SUB_IDS[i],
+                    if (phone.isNotBlank()) phone else "Tap to setup"
+                )
                 views.setViewVisibility(ROW_IDS[i], View.VISIBLE)
 
                 if (phone.isNotBlank()) {
@@ -123,7 +128,6 @@ class SpeedDialWidgetProvider : BaseGlassWidgetProvider() {
                         )
                     )
                 } else {
-                    // Unconfigured slot: tapping Call/WA opens config
                     val slotCfgPending = PendingIntent.getActivity(
                         context,
                         appWidgetId * 100 + 50 + i,
@@ -149,16 +153,17 @@ private object SpeedDialBgHelper {
     ): android.graphics.Bitmap {
         val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
         val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(220)
-        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 160).coerceAtLeast(110)
+        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 170).coerceAtLeast(130)
         val aspect = widthDp.toFloat() / heightDp.toFloat()
         val renderW = 640
-        val renderH = (renderW / aspect).toInt().coerceIn(200, 520)
-        return com.nothing.glassdock.core.GlassRenderer.renderDockBackground(
+        val renderH = (renderW / aspect).toInt().coerceIn(220, 540)
+        return GlassRenderer.renderDockBackground(
             context = context,
             style = config.style,
-            opacityPercent = 48,
-            cornerRadiusDp = 26,
-            blurRadius = 18,
+            opacityPercent = config.opacityPercent,
+            cornerRadiusDp = config.cornerRadiusDp,
+            blurRadius = config.blurRadius,
+            wallpaperFile = SpeedDialPrefs.backgroundFile(context, appWidgetId),
             widthPx = renderW,
             heightPx = renderH
         )

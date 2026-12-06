@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/clock_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="4dp">
+
+    <ImageView
+        android:id="@+id/clock_glass_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/dot_clock_name"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_glass_fallback" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp">
+
+        <!-- Left: Classic Numbered Analog Dial -->
+        <AnalogClock
+            android:layout_width="116dp"
+            android:layout_height="116dp"
+            android:dial="@drawable/clock_dial_numbered"
+            android:hand_hour="@drawable/clock_hand_hour"
+            android:hand_minute="@drawable/clock_hand_minute"
+            android:hand_second="@drawable/clock_hand_second_classic" />
+
+        <!-- Right: Monthly Mini Calendar + Refresh -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1">
+
+            <ImageView
+                android:id="@+id/clock_calendar_img"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Monthly calendar"
+                android:scaleType="fitCenter" />
+
+            <ImageView
+                android:id="@+id/clock_cal_refresh"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="top|end"
+                android:contentDescription="Refresh calendar"
+                android:padding="2dp"
+                android:src="@drawable/ic_refresh" />
+        </FrameLayout>
+
+    </LinearLayout>
+
+</FrameLayout>

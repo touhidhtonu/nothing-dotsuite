@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+    <!-- Thin amber/gold sweep second hand -->
+    <path
+        android:fillColor="#FFAF00"
+        android:pathData="M100,18 L100,120"
+        android:strokeWidth="2.2"
+        android:strokeColor="#FFAF00"
+        android:strokeLineCap="round" />
+    <!-- White center hub ring -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M100,100 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+    <!-- Amber center pin -->
+    <path
+        android:fillColor="#FFAF00"
+        android:pathData="M100,100 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+</vector>

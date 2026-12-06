@@ -1,7 +1,9 @@
 package com.nothing.glassdock.widgets.speeddial
 
 import android.content.Context
+import com.nothing.glassdock.core.GlassBackgroundHelper
 import com.nothing.glassdock.core.GlassStyle
+import java.io.File
 
 data class SpeedDialContact(
     val name: String,
@@ -16,7 +18,10 @@ data class SpeedDialConfig(
         SpeedDialContact("Family 2", ""),
         SpeedDialContact("Close Friend", "")
     ),
-    val style: GlassStyle = GlassStyle.NOTHING_FROST
+    val style: GlassStyle = GlassStyle.NOTHING_FROST,
+    val opacityPercent: Int = 54,
+    val cornerRadiusDp: Int = 28,
+    val blurRadius: Int = 18
 )
 
 object SpeedDialPrefs {
@@ -25,7 +30,12 @@ object SpeedDialPrefs {
 
     fun load(context: Context, appWidgetId: Int): SpeedDialConfig {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val prefix = "sd_${appWidgetId}_"
+        val effectiveId = if (appWidgetId != 0 && !prefs.contains("sd_${appWidgetId}_blood") && prefs.contains("sd_0_blood")) {
+            0
+        } else {
+            appWidgetId
+        }
+        val prefix = "sd_${effectiveId}_"
 
         val contacts = (0 until CONTACT_COUNT).map { i ->
             val defaultName = when (i) {
@@ -47,7 +57,10 @@ object SpeedDialPrefs {
             bloodGroup = prefs.getString("${prefix}blood", "O+") ?: "O+",
             emergencyNumber = prefs.getString("${prefix}ice", "999") ?: "999",
             contacts = contacts,
-            style = style
+            style = style,
+            opacityPercent = prefs.getInt("${prefix}opacity", 54),
+            cornerRadiusDp = prefs.getInt("${prefix}radius", 28),
+            blurRadius = prefs.getInt("${prefix}blur", 18)
         )
     }
 
@@ -57,6 +70,9 @@ object SpeedDialPrefs {
         editor.putString("${prefix}blood", config.bloodGroup.ifBlank { "O+" })
         editor.putString("${prefix}ice", config.emergencyNumber.ifBlank { "999" })
         editor.putString("${prefix}style", config.style.name)
+        editor.putInt("${prefix}opacity", config.opacityPercent.coerceIn(5, 90))
+        editor.putInt("${prefix}radius", config.cornerRadiusDp.coerceIn(6, 40))
+        editor.putInt("${prefix}blur", config.blurRadius.coerceIn(1, 25))
         config.contacts.take(CONTACT_COUNT).forEachIndexed { i, c ->
             editor.putString("${prefix}name_$i", c.name.trim())
             editor.putString("${prefix}phone_$i", c.phone.trim())
@@ -70,10 +86,18 @@ object SpeedDialPrefs {
         editor.remove("${prefix}blood")
         editor.remove("${prefix}ice")
         editor.remove("${prefix}style")
+        editor.remove("${prefix}opacity")
+        editor.remove("${prefix}radius")
+        editor.remove("${prefix}blur")
         (0 until CONTACT_COUNT).forEach { i ->
             editor.remove("${prefix}name_$i")
             editor.remove("${prefix}phone_$i")
         }
         editor.apply()
+        backgroundFile(context, appWidgetId).delete()
+    }
+
+    fun backgroundFile(context: Context, appWidgetId: Int): File {
+        return GlassBackgroundHelper.bgFile(context, "sd", appWidgetId)
     }
 }

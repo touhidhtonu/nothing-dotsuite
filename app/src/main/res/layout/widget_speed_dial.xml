@@ -16,15 +16,16 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="10dp">
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
 
-        <!-- Top Emergency & Blood Group Bar -->
+        <!-- Top Emergency & Blood Group Header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingHorizontal="2dp">
 
             <TextView
                 android:id="@+id/sd_blood_badge"
@@ -36,7 +37,7 @@
                 android:paddingVertical="3dp"
                 android:text="O+"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp" />
+                android:textSize="11sp" />
 
             <TextView
                 android:layout_width="0dp"
@@ -45,9 +46,10 @@
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:fontFamily="@font/ndot"
+                android:letterSpacing="0.06"
                 android:maxLines="1"
-                android:text="ICE · SPEED DIAL"
-                android:textColor="#CCFFFFFF"
+                android:text="EMERGENCY · ICE"
+                android:textColor="#BBFFFFFF"
                 android:textSize="10sp" />
 
             <TextView
@@ -60,151 +62,238 @@
                 android:paddingVertical="3dp"
                 android:text="SOS 999"
                 android:textColor="#FFFFFF"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
         </LinearLayout>
 
-        <!-- Contact 1 -->
+        <!-- Contact Card 1 -->
         <LinearLayout
             android:id="@+id/sd_row_1"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="5dp"
             android:layout_weight="1"
+            android:background="@drawable/sd_contact_tile_bg"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
 
             <TextView
-                android:id="@+id/sd_name_1"
+                android:id="@+id/sd_avatar_1"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/sd_avatar_circle"
+                android:fontFamily="@font/ndot"
+                android:gravity="center"
+                android:text="F"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="9dp"
                 android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Family 1"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
 
-            <TextView
+                <TextView
+                    android:id="@+id/sd_name_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Family 1"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sd_sub_1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Tap to setup"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <ImageView
                 android:id="@+id/sd_call_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:layout_marginEnd="6dp"
-                android:background="@drawable/sd_pill_dark"
-                android:fontFamily="@font/ndot"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="CALL"
-                android:textColor="#FFFFFF"
-                android:textSize="10sp" />
+                android:background="@drawable/sd_circle_btn_call"
+                android:contentDescription="Call"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_phone_call" />
 
-            <TextView
+            <ImageView
                 android:id="@+id/sd_wa_1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/sd_pill_wa"
-                android:fontFamily="@font/ndot"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="WA"
-                android:textColor="#FFFFFF"
-                android:textSize="10sp" />
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/sd_circle_btn_wa"
+                android:contentDescription="WhatsApp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_chat_wa" />
         </LinearLayout>
 
-        <!-- Contact 2 -->
+        <!-- Contact Card 2 -->
         <LinearLayout
             android:id="@+id/sd_row_2"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="4dp"
             android:layout_weight="1"
+            android:background="@drawable/sd_contact_tile_bg"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
 
             <TextView
-                android:id="@+id/sd_name_2"
+                android:id="@+id/sd_avatar_2"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/sd_avatar_circle"
+                android:fontFamily="@font/ndot"
+                android:gravity="center"
+                android:text="F"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="9dp"
                 android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Family 2"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
 
-            <TextView
+                <TextView
+                    android:id="@+id/sd_name_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Family 2"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sd_sub_2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Tap to setup"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <ImageView
                 android:id="@+id/sd_call_2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:layout_marginEnd="6dp"
-                android:background="@drawable/sd_pill_dark"
-                android:fontFamily="@font/ndot"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="CALL"
-                android:textColor="#FFFFFF"
-                android:textSize="10sp" />
+                android:background="@drawable/sd_circle_btn_call"
+                android:contentDescription="Call"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_phone_call" />
 
-            <TextView
+            <ImageView
                 android:id="@+id/sd_wa_2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/sd_pill_wa"
-                android:fontFamily="@font/ndot"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="WA"
-                android:textColor="#FFFFFF"
-                android:textSize="10sp" />
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/sd_circle_btn_wa"
+                android:contentDescription="WhatsApp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_chat_wa" />
         </LinearLayout>
 
-        <!-- Contact 3 -->
+        <!-- Contact Card 3 -->
         <LinearLayout
             android:id="@+id/sd_row_3"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="4dp"
             android:layout_weight="1"
+            android:background="@drawable/sd_contact_tile_bg"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingHorizontal="10dp">
 
             <TextView
-                android:id="@+id/sd_name_3"
+                android:id="@+id/sd_avatar_3"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/sd_avatar_circle"
+                android:fontFamily="@font/ndot"
+                android:gravity="center"
+                android:text="C"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
+
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="9dp"
                 android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="Close Friend"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:orientation="vertical">
 
-            <TextView
+                <TextView
+                    android:id="@+id/sd_name_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Close Friend"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/sd_sub_3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:text="Tap to setup"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="10sp" />
+            </LinearLayout>
+
+            <ImageView
                 android:id="@+id/sd_call_3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:layout_marginEnd="6dp"
-                android:background="@drawable/sd_pill_dark"
-                android:fontFamily="@font/ndot"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="CALL"
-                android:textColor="#FFFFFF"
-                android:textSize="10sp" />
+                android:background="@drawable/sd_circle_btn_call"
+                android:contentDescription="Call"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_phone_call" />
 
-            <TextView
+            <ImageView
                 android:id="@+id/sd_wa_3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/sd_pill_wa"
-                android:fontFamily="@font/ndot"
-                android:paddingHorizontal="10dp"
-                android:paddingVertical="4dp"
-                android:text="WA"
-                android:textColor="#FFFFFF"
-                android:textSize="10sp" />
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/sd_circle_btn_wa"
+                android:contentDescription="WhatsApp"
+                android:padding="6dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_chat_wa" />
         </LinearLayout>
 
     </LinearLayout>

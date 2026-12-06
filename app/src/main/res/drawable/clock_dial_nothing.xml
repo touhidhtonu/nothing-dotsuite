@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="200dp"
+    android:viewportWidth="200"
+    android:viewportHeight="200">
+
+    <!-- Subtle outer glass ring -->
+    <path
+        android:fillColor="#14FFFFFF"
+        android:pathData="M100,6 A94,94 0 1,1 99.9,6 Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="#44FFFFFF" />
+
+    <!-- Inner subtle ring -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M100,26 A74,74 0 1,1 99.9,26 Z"
+        android:strokeWidth="0.8"
+        android:strokeColor="#22FFFFFF" />
+
+    <!-- 12 o'clock Nothing Red marker dot -->
+    <path
+        android:fillColor="#D71920"
+        android:pathData="M100,17 m-4.5,0 a4.5,4.5 0 1,0 9,0 a4.5,4.5 0 1,0 -9,0" />
+
+    <!-- 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 hour dots (radius=83 around 100,100) -->
+    <!-- 1 o'clock (30°): 141.5, 28.1 -->
+    <path android:fillColor="#BBFFFFFF" android:pathData="M141.5,28.1 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <!-- 2 o'clock (60°): 171.9, 58.5 -->
+    <path android:fillColor="#BBFFFFFF" android:pathData="M171.9,58.5 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <!-- 3 o'clock (90°): 183, 100 -->
+    <path android:fillColor="#FFFFFF" android:pathData="M183,100 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <!-- 4 o'clock (120°): 171.9, 141.5 -->
+    <path android:fillColor="#BBFFFFFF" android:pathData="M171.9,141.5 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <!-- 5 o'clock (150°): 141.5, 171.9 -->
+    <path android:fillColor="#BBFFFFFF" android:pathData="M141.5,171.9 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <!-- 6 o'clock (180°): 100, 183 -->
+    <path android:fillColor="#FFFFFF" android:pathData="M100,183 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <!-- 7 o'clock (210°): 58.5, 171.9 -->
+    <path android:fillColor="#BBFFFFFF" android:pathData="M58.5,171.9 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <!-- 8 o'clock (240°): 28.1, 141.5 -->
+    <path android:fillColor="#BBFFFFFF" android:pathData="M28.1,141.5 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <!-- 9 o'clock (270°): 17, 100 -->
+    <path android:fillColor="#FFFFFF" android:pathData="M17,100 m-3.5,0 a3.5,3.5 0 1,0 7,0 a3.5,3.5 0 1,0 -7,0" />
+    <!-- 10 o'clock (300°): 28.1, 58.5 -->
+    <path android:fillColor="#BBFFFFFF" android:pathData="M28.1,58.5 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+    <!-- 11 o'clock (330°): 58.5, 28.1 -->
+    <path android:fillColor="#BBFFFFFF" android:pathData="M58.5,28.1 m-2.5,0 a2.5,2.5 0 1,0 5,0 a2.5,2.5 0 1,0 -5,0" />
+</vector>

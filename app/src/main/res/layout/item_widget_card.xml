@@ -55,6 +55,15 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
+        <!-- Live Visual Widget Preview -->
+        <FrameLayout
+            android:id="@+id/widget_preview_holder"
+            android:layout_width="match_parent"
+            android:layout_height="136dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/preview_backdrop"
+            android:padding="12dp" />
+
         <!-- Widget Title -->
         <TextView
             android:id="@+id/widget_title"
@@ -92,6 +101,7 @@
                 android:layout_weight="1"
                 android:backgroundTint="@color/nothing_red"
                 android:fontFamily="@font/ndot"
+                android:gravity="center"
                 android:text="OPEN &amp; CUSTOMIZE"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"

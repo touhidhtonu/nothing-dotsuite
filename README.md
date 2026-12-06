@@ -21,10 +21,9 @@ An open-source, lightweight customization & widget suite crafted for **Nothing O
 - **Speed Dial & ICE (`4×2`):**
   - One-tap Call & WhatsApp for your top 3 family/close contacts, plus a **Blood Group** badge and **SOS** emergency dial button.
 - **Dot Glass Clock (`4×2`):**
-  - Minimal Nothing dot-matrix clock & date card with zero background battery drain (`TextClock`).
-- **4 Glass Styles:**
-  - `iOS Light` · `iOS Dark` · `Ultra Clear` · `Nothing Frost` (with subtle `#D71920` rim accent)
-  - Adjustable **Opacity**, **Corner Radius**, and **Frost Blur** intensity.
+  - 5 selectable clock designs (**Digital Split**, **Digital Center**, **Nothing Analog**, **Analog + Digital**, and **Analog + Calendar**), live battery %, and zero background drain (`TextClock` / `AnalogClock`).
+- **Customizable Glass Engine:**
+  - Every widget supports `iOS Light`, `iOS Dark`, `Ultra Clear`, and `Nothing Frost` styles with adjustable **Opacity** and **Corner Radius**.
 
 ---
 

@@ -16,5 +16,6 @@ data class DotWidgetSpec(
     val sizeLabel: String,
     val category: String,
     val providerClass: Class<out AppWidgetProvider>,
-    val configActivityClass: Class<out Activity>? = null
+    val configActivityClass: Class<out Activity>? = null,
+    val previewLayoutResId: Int? = null
 )

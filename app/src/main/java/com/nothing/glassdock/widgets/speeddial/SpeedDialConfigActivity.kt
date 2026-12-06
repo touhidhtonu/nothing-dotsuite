@@ -7,8 +7,10 @@ import android.os.Bundle
 import android.provider.ContactsContract
 import android.view.View
 import android.widget.EditText
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -17,7 +19,10 @@ import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.slider.Slider
 import com.nothing.glassdock.R
+import com.nothing.glassdock.core.GlassBackgroundHelper
+import com.nothing.glassdock.core.GlassStyle
 
 class SpeedDialConfigActivity : AppCompatActivity() {
 
@@ -29,6 +34,25 @@ class SpeedDialConfigActivity : AppCompatActivity() {
     private lateinit var inputIce: EditText
     private lateinit var nameInputs: List<EditText>
     private lateinit var phoneInputs: List<EditText>
+    private lateinit var chipStyle: ChipGroup
+    private lateinit var sliderOpacity: Slider
+    private lateinit var sliderRadius: Slider
+    private lateinit var sliderBlur: Slider
+    private lateinit var labelOpacity: TextView
+    private lateinit var labelRadius: TextView
+    private lateinit var labelBlur: TextView
+    private var selectedStyle: GlassStyle = GlassStyle.NOTHING_FROST
+
+    private val pickBgLauncher = registerForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            val ok = GlassBackgroundHelper.saveCroppedBackground(
+                this, uri, SpeedDialPrefs.backgroundFile(this, appWidgetId), 0.35f
+            )
+            Toast.makeText(this, if (ok) "Background image set!" else "Failed to load image", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     private val pickContactLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -102,6 +126,13 @@ class SpeedDialConfigActivity : AppCompatActivity() {
             findViewById(R.id.sd_input_phone_2),
             findViewById(R.id.sd_input_phone_3)
         )
+        chipStyle = findViewById(R.id.sd_chip_style)
+        sliderOpacity = findViewById(R.id.sd_slider_opacity)
+        sliderRadius = findViewById(R.id.sd_slider_radius)
+        sliderBlur = findViewById(R.id.sd_slider_blur)
+        labelOpacity = findViewById(R.id.sd_label_opacity)
+        labelRadius = findViewById(R.id.sd_label_radius)
+        labelBlur = findViewById(R.id.sd_label_blur)
     }
 
     private fun loadExisting() {
@@ -124,6 +155,21 @@ class SpeedDialConfigActivity : AppCompatActivity() {
             nameInputs[i].setText(contact.name)
             phoneInputs[i].setText(contact.phone)
         }
+
+        selectedStyle = cfg.style
+        val styleChipId = when (cfg.style) {
+            GlassStyle.LIGHT_FROST -> R.id.sd_chip_light
+            GlassStyle.DARK_FROST -> R.id.sd_chip_dark
+            GlassStyle.ULTRA_CLEAR -> R.id.sd_chip_clear
+            GlassStyle.NOTHING_FROST -> R.id.sd_chip_nothing
+        }
+        chipStyle.check(styleChipId)
+        sliderOpacity.value = cfg.opacityPercent.toFloat().coerceIn(5f, 90f)
+        sliderRadius.value = cfg.cornerRadiusDp.toFloat().coerceIn(6f, 40f)
+        sliderBlur.value = cfg.blurRadius.toFloat().coerceIn(1f, 25f)
+        labelOpacity.text = "${cfg.opacityPercent}%"
+        labelRadius.text = "${cfg.cornerRadiusDp}dp"
+        labelBlur.text = "${cfg.blurRadius}"
     }
 
     private fun setupListeners() {
@@ -140,6 +186,36 @@ class SpeedDialConfigActivity : AppCompatActivity() {
                 val intent = Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
                 pickContactLauncher.launch(intent)
             }
+        }
+
+        chipStyle.setOnCheckedStateChangeListener { _, checkedIds ->
+            val checked = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            selectedStyle = when (checked) {
+                R.id.sd_chip_light -> GlassStyle.LIGHT_FROST
+                R.id.sd_chip_dark -> GlassStyle.DARK_FROST
+                R.id.sd_chip_clear -> GlassStyle.ULTRA_CLEAR
+                else -> GlassStyle.NOTHING_FROST
+            }
+        }
+
+        sliderOpacity.addOnChangeListener { _, value, _ ->
+            labelOpacity.text = "${value.toInt()}%"
+        }
+        sliderRadius.addOnChangeListener { _, value, _ ->
+            labelRadius.text = "${value.toInt()}dp"
+        }
+        sliderBlur.addOnChangeListener { _, value, _ ->
+            labelBlur.text = "${value.toInt()}"
+        }
+
+        findViewById<MaterialButton>(R.id.sd_btn_bg_image).setOnClickListener {
+            pickBgLauncher.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        }
+        findViewById<MaterialButton>(R.id.sd_btn_bg_reset).setOnClickListener {
+            SpeedDialPrefs.backgroundFile(this, appWidgetId).delete()
+            Toast.makeText(this, "Background reset", Toast.LENGTH_SHORT).show()
         }
 
         findViewById<MaterialButton>(R.id.sd_btn_save).setOnClickListener {
@@ -161,7 +237,11 @@ class SpeedDialConfigActivity : AppCompatActivity() {
         val updated = existing.copy(
             bloodGroup = selectedBlood,
             emergencyNumber = ice,
-            contacts = contacts
+            contacts = contacts,
+            style = selectedStyle,
+            opacityPercent = sliderOpacity.value.toInt(),
+            cornerRadiusDp = sliderRadius.value.toInt(),
+            blurRadius = sliderBlur.value.toInt()
         )
         SpeedDialPrefs.save(this, appWidgetId, updated)
 

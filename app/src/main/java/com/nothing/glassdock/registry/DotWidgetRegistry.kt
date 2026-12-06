@@ -1,5 +1,7 @@
 package com.nothing.glassdock.registry
 
+import com.nothing.glassdock.R
+import com.nothing.glassdock.widgets.clock.DotClockConfigActivity
 import com.nothing.glassdock.widgets.clock.DotClockWidgetProvider
 import com.nothing.glassdock.widgets.dock.DockConfigActivity
 import com.nothing.glassdock.widgets.dock.GlassDockWidgetProvider
@@ -21,7 +23,8 @@ object DotWidgetRegistry {
             sizeLabel = "4×1 · DOCK",
             category = "DOCK",
             providerClass = GlassDockWidgetProvider::class.java,
-            configActivityClass = DockConfigActivity::class.java
+            configActivityClass = DockConfigActivity::class.java,
+            previewLayoutResId = R.layout.widget_glass_dock
         ),
         DotWidgetSpec(
             id = "speed_dial_ice",
@@ -32,18 +35,20 @@ object DotWidgetRegistry {
             sizeLabel = "4×2 · EMERGENCY",
             category = "EMERGENCY",
             providerClass = SpeedDialWidgetProvider::class.java,
-            configActivityClass = SpeedDialConfigActivity::class.java
+            configActivityClass = SpeedDialConfigActivity::class.java,
+            previewLayoutResId = R.layout.widget_speed_dial
         ),
         DotWidgetSpec(
             id = "dot_clock",
             title = "Dot Glass Clock",
-            description = "Minimal frosted-glass clock & date widget using Nothing dot-matrix typography.",
+            description = "Editorial frosted-glass clock, date & live battery widget in Nothing dot-matrix style.",
             author = "Touhid Hasan",
             authorGithub = "@touhidhtonu",
             sizeLabel = "4×2 · CLOCK",
             category = "CLOCK",
             providerClass = DotClockWidgetProvider::class.java,
-            configActivityClass = null
+            configActivityClass = DotClockConfigActivity::class.java,
+            previewLayoutResId = R.layout.widget_dot_clock
         )
     )
 }

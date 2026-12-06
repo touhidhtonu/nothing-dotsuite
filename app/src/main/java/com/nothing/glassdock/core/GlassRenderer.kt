@@ -63,73 +63,8 @@ object GlassRenderer {
             }
         }
 
-        // 2. Frosted glass base tint + vertical sheen (iOS Dock aesthetic)
-        val alphaFactor = opacityPercent / 100f
-        val (topColor, bottomColor, borderTop, borderBottom) = when (style) {
-            GlassStyle.LIGHT_FROST -> Quad(
-                Color.argb((alphaFactor * 165).toInt().coerceIn(20, 230), 255, 255, 255),
-                Color.argb((alphaFactor * 115).toInt().coerceIn(15, 200), 235, 240, 248),
-                Color.argb(170, 255, 255, 255),
-                Color.argb(55, 255, 255, 255)
-            )
-            GlassStyle.DARK_FROST -> Quad(
-                Color.argb((alphaFactor * 185).toInt().coerceIn(25, 235), 36, 36, 42),
-                Color.argb((alphaFactor * 205).toInt().coerceIn(30, 245), 18, 18, 22),
-                Color.argb(115, 255, 255, 255),
-                Color.argb(30, 255, 255, 255)
-            )
-            GlassStyle.ULTRA_CLEAR -> Quad(
-                Color.argb((alphaFactor * 95).toInt().coerceIn(12, 160), 255, 255, 255),
-                Color.argb((alphaFactor * 60).toInt().coerceIn(8, 130), 245, 245, 250),
-                Color.argb(150, 255, 255, 255),
-                Color.argb(45, 255, 255, 255)
-            )
-            GlassStyle.NOTHING_FROST -> Quad(
-                Color.argb((alphaFactor * 195).toInt().coerceIn(30, 235), 24, 24, 28),
-                Color.argb((alphaFactor * 215).toInt().coerceIn(35, 245), 12, 12, 14),
-                Color.argb(120, 255, 255, 255),
-                Color.argb(65, 215, 25, 32) // Subtle Nothing red bottom rim
-            )
-        }
-
-        val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                0f, rect.top, 0f, rect.bottom,
-                topColor, bottomColor, Shader.TileMode.CLAMP
-            )
-        }
-        canvas.drawRect(rect, fillPaint)
-
-        // 3. Subtle top inner highlight for liquid-glass depth
-        val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                0f, rect.top, 0f, rect.top + h * 0.28f,
-                Color.argb(55, 255, 255, 255),
-                Color.TRANSPARENT,
-                Shader.TileMode.CLAMP
-            )
-        }
-        canvas.drawRect(rect.left, rect.top, rect.right, rect.top + h * 0.28f, highlightPaint)
-
-        canvas.restore()
-
-        // 4. Crisp 1.5px specular glass border
-        val strokeWidth = max(2f, density * 1.1f)
-        val borderRect = RectF(
-            rect.left + strokeWidth / 2f,
-            rect.top + strokeWidth / 2f,
-            rect.right - strokeWidth / 2f,
-            rect.bottom - strokeWidth / 2f
-        )
-        val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            this.style = Paint.Style.STROKE
-            this.strokeWidth = strokeWidth
-            shader = LinearGradient(
-                0f, borderRect.top, 0f, borderRect.bottom,
-                borderTop, borderBottom, Shader.TileMode.CLAMP
-            )
-        }
-        canvas.drawRoundRect(borderRect, radiusPx, radiusPx, borderPaint)
+        // 2. Shared liquid-glass sheen, micro-dots, and specular border
+        drawGlassLayersAndBorder(canvas, rect, radiusPx, style, opacityPercent, density)
 
         return output
     }
@@ -215,46 +150,86 @@ object GlassRenderer {
         )
         blurredSmall.recycle()
 
+        drawGlassLayersAndBorder(canvas, rect, radiusPx, style, opacityPercent, density)
+
+        return output
+    }
+
+    private fun drawGlassLayersAndBorder(
+        canvas: Canvas,
+        rect: RectF,
+        radiusPx: Float,
+        style: GlassStyle,
+        opacityPercent: Int,
+        density: Float
+    ) {
+        val h = rect.height()
         val alphaFactor = opacityPercent / 100f
-        val (topColor, bottomColor, borderTop, borderBottom) = when (style) {
-            GlassStyle.LIGHT_FROST -> Quad(
-                Color.argb((alphaFactor * 165).toInt().coerceIn(20, 230), 255, 255, 255),
-                Color.argb((alphaFactor * 115).toInt().coerceIn(15, 200), 235, 240, 248),
+        val (topColor, midColor, bottomColor, borderTop, borderBottom) = when (style) {
+            GlassStyle.LIGHT_FROST -> FiveColors(
+                Color.argb((alphaFactor * 185).toInt().coerceIn(24, 235), 255, 255, 255),
+                Color.argb((alphaFactor * 125).toInt().coerceIn(16, 200), 240, 244, 252),
+                Color.argb((alphaFactor * 145).toInt().coerceIn(18, 215), 225, 232, 245),
+                Color.argb(205, 255, 255, 255),
+                Color.argb(75, 255, 255, 255)
+            )
+            GlassStyle.DARK_FROST -> FiveColors(
+                Color.argb((alphaFactor * 205).toInt().coerceIn(30, 242), 44, 44, 52),
+                Color.argb((alphaFactor * 185).toInt().coerceIn(26, 235), 22, 22, 27),
+                Color.argb((alphaFactor * 220).toInt().coerceIn(34, 246), 14, 14, 18),
+                Color.argb(140, 255, 255, 255),
+                Color.argb(40, 255, 255, 255)
+            )
+            GlassStyle.ULTRA_CLEAR -> FiveColors(
+                Color.argb((alphaFactor * 105).toInt().coerceIn(14, 165), 255, 255, 255),
+                Color.argb((alphaFactor * 55).toInt().coerceIn(8, 120), 245, 248, 255),
+                Color.argb((alphaFactor * 85).toInt().coerceIn(10, 145), 235, 240, 250),
                 Color.argb(180, 255, 255, 255),
-                Color.argb(60, 255, 255, 255)
+                Color.argb(55, 255, 255, 255)
             )
-            GlassStyle.DARK_FROST -> Quad(
-                Color.argb((alphaFactor * 185).toInt().coerceIn(25, 235), 36, 36, 42),
-                Color.argb((alphaFactor * 205).toInt().coerceIn(30, 245), 18, 18, 22),
-                Color.argb(120, 255, 255, 255),
-                Color.argb(35, 255, 255, 255)
-            )
-            GlassStyle.ULTRA_CLEAR -> Quad(
-                Color.argb((alphaFactor * 95).toInt().coerceIn(12, 160), 255, 255, 255),
-                Color.argb((alphaFactor * 60).toInt().coerceIn(8, 130), 245, 245, 250),
-                Color.argb(155, 255, 255, 255),
-                Color.argb(45, 255, 255, 255)
-            )
-            GlassStyle.NOTHING_FROST -> Quad(
-                Color.argb((alphaFactor * 195).toInt().coerceIn(30, 235), 24, 24, 28),
-                Color.argb((alphaFactor * 215).toInt().coerceIn(35, 245), 12, 12, 14),
-                Color.argb(125, 255, 255, 255),
-                Color.argb(70, 215, 25, 32)
+            GlassStyle.NOTHING_FROST -> FiveColors(
+                Color.argb((alphaFactor * 210).toInt().coerceIn(36, 242), 30, 30, 36),
+                Color.argb((alphaFactor * 195).toInt().coerceIn(30, 238), 16, 16, 20),
+                Color.argb((alphaFactor * 225).toInt().coerceIn(40, 248), 10, 10, 13),
+                Color.argb(145, 255, 255, 255),
+                Color.argb(95, 215, 25, 32)
             )
         }
 
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(0f, rect.top, 0f, rect.bottom, topColor, bottomColor, Shader.TileMode.CLAMP)
+            shader = LinearGradient(
+                0f, rect.top, 0f, rect.bottom,
+                intArrayOf(topColor, midColor, bottomColor),
+                floatArrayOf(0f, 0.48f, 1f),
+                Shader.TileMode.CLAMP
+            )
         }
         canvas.drawRect(rect, fillPaint)
 
+        if (style == GlassStyle.NOTHING_FROST) {
+            drawMicroDotPattern(canvas, rect, density)
+        }
+
         val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             shader = LinearGradient(
-                0f, rect.top, 0f, rect.top + dockH * 0.28f,
-                Color.argb(55, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP
+                0f, rect.top, 0f, rect.top + h * 0.34f,
+                Color.argb(68, 255, 255, 255),
+                Color.TRANSPARENT,
+                Shader.TileMode.CLAMP
             )
         }
-        canvas.drawRect(rect.left, rect.top, rect.right, rect.top + dockH * 0.28f, highlightPaint)
+        canvas.drawRect(rect.left, rect.top, rect.right, rect.top + h * 0.34f, highlightPaint)
+
+        val bottomGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            shader = LinearGradient(
+                0f, rect.bottom - h * 0.22f, 0f, rect.bottom,
+                Color.TRANSPARENT,
+                Color.argb(28, 255, 255, 255),
+                Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawRect(rect.left, rect.bottom - h * 0.22f, rect.right, rect.bottom, bottomGlowPaint)
+
         canvas.restore()
 
         val strokeWidth = max(2f, density * 1.15f)
@@ -267,11 +242,12 @@ object GlassRenderer {
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.style = Paint.Style.STROKE
             this.strokeWidth = strokeWidth
-            shader = LinearGradient(0f, borderRect.top, 0f, borderRect.bottom, borderTop, borderBottom, Shader.TileMode.CLAMP)
+            shader = LinearGradient(
+                0f, borderRect.top, 0f, borderRect.bottom,
+                borderTop, borderBottom, Shader.TileMode.CLAMP
+            )
         }
         canvas.drawRoundRect(borderRect, radiusPx, radiusPx, borderPaint)
-
-        return output
     }
 
     fun drawableToBitmap(drawable: Drawable, sizePx: Int = 144): Bitmap {
@@ -285,7 +261,24 @@ object GlassRenderer {
         return bitmap
     }
 
-    private data class Quad(val a: Int, val b: Int, val c: Int, val d: Int)
+    private data class FiveColors(val a: Int, val b: Int, val c: Int, val d: Int, val e: Int)
+
+    private fun drawMicroDotPattern(canvas: Canvas, rect: RectF, density: Float) {
+        val step = max(14f, density * 7f)
+        val dotR = max(1.1f, density * 0.55f)
+        val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(18, 255, 255, 255)
+        }
+        var y = rect.top + step * 0.5f
+        while (y < rect.bottom) {
+            var x = rect.left + step * 0.5f
+            while (x < rect.right) {
+                canvas.drawCircle(x, y, dotR, dotPaint)
+                x += step
+            }
+            y += step
+        }
+    }
 
     /**
      * Fast in-memory StackBlur for frosted wallpaper backgrounds.
