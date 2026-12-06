@@ -1,4 +1,4 @@
-package com.nothing.glassdock
+package com.nothing.glassdock.core
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -13,6 +13,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
+import java.io.File
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -25,8 +26,11 @@ object GlassRenderer {
 
     fun renderDockBackground(
         context: Context,
-        appWidgetId: Int,
-        config: DockConfig,
+        style: GlassStyle,
+        opacityPercent: Int,
+        cornerRadiusDp: Int,
+        blurRadius: Int,
+        wallpaperFile: File? = null,
         widthPx: Int = 960,
         heightPx: Int = 220
     ): Bitmap {
@@ -36,7 +40,7 @@ object GlassRenderer {
         val canvas = Canvas(output)
 
         val density = context.resources.displayMetrics.density
-        val radiusPx = min(h / 2f, config.cornerRadiusDp * density * (w / 960f).coerceAtLeast(0.85f))
+        val radiusPx = min(h / 2f, cornerRadiusDp * density * (w / 960f).coerceAtLeast(0.85f))
         val rect = RectF(2f, 2f, w - 2f, h - 2f)
 
         val clipPath = Path().apply {
@@ -47,12 +51,11 @@ object GlassRenderer {
         canvas.clipPath(clipPath)
 
         // 1. Optional cropped & blurred wallpaper strip if user selected one
-        val wpFile = DockPrefs.wallpaperFile(context, appWidgetId)
-        if (wpFile.exists()) {
-            val raw = BitmapFactory.decodeFile(wpFile.absolutePath)
+        if (wallpaperFile != null && wallpaperFile.exists()) {
+            val raw = BitmapFactory.decodeFile(wallpaperFile.absolutePath)
             if (raw != null) {
                 val scaled = Bitmap.createScaledBitmap(raw, w, h, true)
-                val blurred = stackBlur(scaled, config.blurRadius)
+                val blurred = stackBlur(scaled, blurRadius)
                 canvas.drawBitmap(blurred, 0f, 0f, null)
                 if (scaled !== raw) scaled.recycle()
                 if (blurred !== scaled) blurred.recycle()
@@ -61,8 +64,8 @@ object GlassRenderer {
         }
 
         // 2. Frosted glass base tint + vertical sheen (iOS Dock aesthetic)
-        val alphaFactor = config.opacityPercent / 100f
-        val (topColor, bottomColor, borderTop, borderBottom) = when (config.style) {
+        val alphaFactor = opacityPercent / 100f
+        val (topColor, bottomColor, borderTop, borderBottom) = when (style) {
             GlassStyle.LIGHT_FROST -> Quad(
                 Color.argb((alphaFactor * 165).toInt().coerceIn(20, 230), 255, 255, 255),
                 Color.argb((alphaFactor * 115).toInt().coerceIn(15, 200), 235, 240, 248),
@@ -138,7 +141,10 @@ object GlassRenderer {
     fun renderWallpaperWithGlassDock(
         context: Context,
         baseWallpaper: Bitmap,
-        config: DockConfig,
+        style: GlassStyle,
+        opacityPercent: Int,
+        cornerRadiusDp: Int,
+        blurRadius: Int,
         screenWidth: Int,
         screenHeight: Int,
         bottomOffsetPercent: Float,
@@ -183,11 +189,11 @@ object GlassRenderer {
             Rect(0, 0, smallW, smallH),
             Paint(Paint.FILTER_BITMAP_FLAG)
         )
-        val blurredSmall = stackBlur(small, (config.blurRadius * 0.75f).toInt().coerceAtLeast(1))
+        val blurredSmall = stackBlur(small, (blurRadius * 0.75f).toInt().coerceAtLeast(1))
         if (blurredSmall !== small) small.recycle()
 
         val density = context.resources.displayMetrics.density
-        val radiusPx = min(dockH / 2f, config.cornerRadiusDp * density * (w / 1080f))
+        val radiusPx = min(dockH / 2f, cornerRadiusDp * density * (w / 1080f))
         val rect = RectF(
             dockLeft.toFloat(),
             dockTop.toFloat(),
@@ -209,8 +215,8 @@ object GlassRenderer {
         )
         blurredSmall.recycle()
 
-        val alphaFactor = config.opacityPercent / 100f
-        val (topColor, bottomColor, borderTop, borderBottom) = when (config.style) {
+        val alphaFactor = opacityPercent / 100f
+        val (topColor, bottomColor, borderTop, borderBottom) = when (style) {
             GlassStyle.LIGHT_FROST -> Quad(
                 Color.argb((alphaFactor * 165).toInt().coerceIn(20, 230), 255, 255, 255),
                 Color.argb((alphaFactor * 115).toInt().coerceIn(15, 200), 235, 240, 248),

@@ -1,4 +1,4 @@
-package com.nothing.glassdock
+package com.nothing.glassdock.widgets.dock
 
 import android.Manifest
 import android.app.WallpaperManager
@@ -45,9 +45,13 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.slider.Slider
+import com.nothing.glassdock.R
+import com.nothing.glassdock.core.GlassRenderer
+import com.nothing.glassdock.core.GlassStyle
 import java.io.FileOutputStream
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 class DockConfigActivity : AppCompatActivity() {
 
@@ -82,6 +86,9 @@ class DockConfigActivity : AppCompatActivity() {
     private lateinit var labelWpMargin: TextView
 
     private val bgExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val previewExecutor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val previewGeneration = AtomicInteger(0)
+    private var cachedApps: List<AppEntry>? = null
     private var baseWallpaperBitmap: Bitmap? = null
     private var previewBaseBitmap: Bitmap? = null
     private var wpBottomPercent = 3.2f
@@ -199,6 +206,7 @@ class DockConfigActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         bgExecutor.shutdownNow()
+        previewExecutor.shutdownNow()
         baseWallpaperBitmap?.recycle()
         previewBaseBitmap?.recycle()
     }
@@ -373,6 +381,10 @@ class DockConfigActivity : AppCompatActivity() {
             }
         }
 
+        findViewById<View>(R.id.btn_back_gallery).setOnClickListener {
+            finish()
+        }
+
         findViewById<Button>(R.id.btn_codium_link).setOnClickListener {
             openUrl("https://codiumdigital.com")
         }
@@ -525,7 +537,14 @@ class DockConfigActivity : AppCompatActivity() {
     }
 
     private fun renderPreview() {
-        val bg = GlassRenderer.renderDockBackground(this, appWidgetId, config)
+        val bg = GlassRenderer.renderDockBackground(
+            context = this,
+            style = config.style,
+            opacityPercent = config.opacityPercent,
+            cornerRadiusDp = config.cornerRadiusDp,
+            blurRadius = config.blurRadius,
+            wallpaperFile = DockPrefs.wallpaperFile(this, appWidgetId)
+        )
         previewBg.setImageBitmap(bg)
 
         val pm = packageManager
@@ -593,21 +612,41 @@ class DockConfigActivity : AppCompatActivity() {
     }
 
     private fun renderWallpaperDockPreview() {
+        val gen = previewGeneration.incrementAndGet()
+        val snapshotConfig = config
+        val bottom = wpBottomPercent
+        val height = wpHeightPercent
+        val margin = wpMarginPercent
         val base = getOrCreatePreviewBase()
-        val full = GlassRenderer.renderWallpaperWithGlassDock(
-            context = this,
-            baseWallpaper = base,
-            config = config,
-            screenWidth = 360,
-            screenHeight = 800,
-            bottomOffsetPercent = wpBottomPercent,
-            dockHeightPercent = wpHeightPercent,
-            sideMarginPercent = wpMarginPercent
-        )
-        val cropY = (full.height * 0.72f).toInt()
-        val bottomCrop = Bitmap.createBitmap(full, 0, cropY, full.width, full.height - cropY)
-        full.recycle()
-        previewWallpaperDock.setImageBitmap(bottomCrop)
+
+        previewExecutor.execute {
+            // Skip stale frames when user drags sliders rapidly
+            if (gen != previewGeneration.get()) return@execute
+            val full = GlassRenderer.renderWallpaperWithGlassDock(
+                context = this,
+                baseWallpaper = base,
+                style = snapshotConfig.style,
+                opacityPercent = snapshotConfig.opacityPercent,
+                cornerRadiusDp = snapshotConfig.cornerRadiusDp,
+                blurRadius = snapshotConfig.blurRadius,
+                screenWidth = 360,
+                screenHeight = 800,
+                bottomOffsetPercent = bottom,
+                dockHeightPercent = height,
+                sideMarginPercent = margin
+            )
+            val cropY = (full.height * 0.72f).toInt()
+            val bottomCrop = Bitmap.createBitmap(full, 0, cropY, full.width, full.height - cropY)
+            full.recycle()
+
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed && gen == previewGeneration.get()) {
+                    previewWallpaperDock.setImageBitmap(bottomCrop)
+                } else {
+                    bottomCrop.recycle()
+                }
+            }
+        }
     }
 
     private fun applyGlassDockWallpaper() {
@@ -633,7 +672,10 @@ class DockConfigActivity : AppCompatActivity() {
             val baked = GlassRenderer.renderWallpaperWithGlassDock(
                 context = this,
                 baseWallpaper = base,
-                config = snapshotConfig,
+                style = snapshotConfig.style,
+                opacityPercent = snapshotConfig.opacityPercent,
+                cornerRadiusDp = snapshotConfig.cornerRadiusDp,
+                blurRadius = snapshotConfig.blurRadius,
                 screenWidth = screenW,
                 screenHeight = screenH,
                 bottomOffsetPercent = bottom,
@@ -683,18 +725,36 @@ class DockConfigActivity : AppCompatActivity() {
     private data class AppEntry(val label: String, val packageName: String, val icon: Drawable)
 
     private fun showAppPicker(slotIndex: Int) {
-        val pm = packageManager
-        val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-        val apps = pm.queryIntentActivities(mainIntent, 0)
-            .map {
-                AppEntry(
-                    label = it.loadLabel(pm).toString(),
-                    packageName = it.activityInfo.packageName,
-                    icon = it.loadIcon(pm)
-                )
+        val existing = cachedApps
+        if (existing != null) {
+            openAppPickerDialog(slotIndex, existing)
+            return
+        }
+
+        Toast.makeText(this, "Loading apps...", Toast.LENGTH_SHORT).show()
+        bgExecutor.execute {
+            val pm = packageManager
+            val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+            val apps = pm.queryIntentActivities(mainIntent, 0)
+                .map {
+                    AppEntry(
+                        label = it.loadLabel(pm).toString(),
+                        packageName = it.activityInfo.packageName,
+                        icon = it.loadIcon(pm)
+                    )
+                }
+                .distinctBy { it.packageName }
+                .sortedBy { it.label.lowercase() }
+            cachedApps = apps
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    openAppPickerDialog(slotIndex, apps)
+                }
             }
-            .distinctBy { it.packageName }
-            .sortedBy { it.label.lowercase() }
+        }
+    }
+
+    private fun openAppPickerDialog(slotIndex: Int, apps: List<AppEntry>) {
 
         val container = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

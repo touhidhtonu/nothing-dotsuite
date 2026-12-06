@@ -2,6 +2,11 @@ name: Build DotSuite APK
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Update GitHub Latest Release APK?'
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -37,6 +42,7 @@ jobs:
           path: DotSuite.apk
 
       - name: Publish Latest Release APK
+        if: ${{ inputs.publish_release == true }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

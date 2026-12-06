@@ -11,20 +11,20 @@ An open-source, lightweight customization & widget suite crafted for **Nothing O
 
 ## Features
 
-- **Stock Dock (Wallpaper Mode):**
-  - Bake an iPhone-style frosted glass dock pill directly behind your **stock Nothing Launcher dock icons**—no third-party launcher required.
-  - **Direct Stock Wallpaper Reader:** Reads your active system wallpaper directly (or pick any image from Gallery).
-  - **Pixel-Accurate Alignment:** Fine-tune **Bottom Offset**, **Dock Height**, and **Side Margin** with a real-time 60fps preview.
-- **Home Widget (4 Apps):**
-  - Resizable `4x1` / `5x1` frosted glass dock widget with 4 customizable app shortcuts.
-  - Tap any slot in the preview to assign any installed app via a searchable app picker.
-  - Optional per-widget cropped wallpaper blur.
+- **In-App Widget Gallery:**
+  - Browse all built-in and community-contributed widgets in one Nothing-themed gallery with **contributor credits** on every card.
+  - One-tap **Add to Home Screen** (pinning) or **Open & Customize**.
+- **iPhone Glass Dock (`4×1`):**
+  - Bake a frosted glass dock pill directly behind your **stock Nothing Launcher dock icons**—or use it as a 4-app home widget.
+  - Reads your active stock wallpaper directly and backs up a clean copy so re-editing never stacks double docks.
+  - Fine-tune **Bottom Offset**, **Dock Height**, and **Side Margin** with a 60fps preview.
+- **Speed Dial & ICE (`4×2`):**
+  - One-tap Call & WhatsApp for your top 3 family/close contacts, plus a **Blood Group** badge and **SOS** emergency dial button.
+- **Dot Glass Clock (`4×2`):**
+  - Minimal Nothing dot-matrix clock & date card with zero background battery drain (`TextClock`).
 - **4 Glass Styles:**
   - `iOS Light` · `iOS Dark` · `Ultra Clear` · `Nothing Frost` (with subtle `#D71920` rim accent)
   - Adjustable **Opacity**, **Corner Radius**, and **Frost Blur** intensity.
-- **Lightweight & Battery-Friendly:**
-  - Zero background services or periodic polling (`updatePeriodMillis="0"`).
-  - Downscaled in-memory StackBlur and background-thread wallpaper rendering so the UI stays smooth and responsive.
 
 ---
 
@@ -59,10 +59,12 @@ Or open the project directly in **Android Studio** (JDK 17, Android SDK 35).
 ├── app/src/main/
 │   ├── AndroidManifest.xml
 │   ├── java/com/nothing/glassdock/
-│   │   ├── DockConfigActivity.kt          # Main Nothing-themed UI & live preview
-│   │   ├── DockPrefs.kt                   # Per-widget SharedPreferences storage
-│   │   ├── GlassDockWidgetProvider.kt     # 4-slot home screen AppWidgetProvider
-│   │   └── GlassRenderer.kt               # Frosted glass & StackBlur renderer
+│   │   ├── core/                          # Shared GlassRenderer, GlassStyle & BaseGlassWidgetProvider
+│   │   ├── gallery/MainActivity.kt        # In-app Widget Gallery UI
+│   │   ├── registry/                      # DotWidgetSpec & DotWidgetRegistry catalog
+│   │   └── widgets/
+│   │       ├── clock/                     # Dot Glass Clock widget (template)
+│   │       └── dock/                      # iPhone Glass Dock widget & config
 │   └── res/
 │       ├── font/ndot.ttf                  # Doto dot-matrix typography (OFL)
 │       ├── layout/                        # Material 3 OLED dark layouts

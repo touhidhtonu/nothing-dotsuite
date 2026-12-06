@@ -1,0 +1,49 @@
+package com.nothing.glassdock.registry
+
+import com.nothing.glassdock.widgets.clock.DotClockWidgetProvider
+import com.nothing.glassdock.widgets.dock.DockConfigActivity
+import com.nothing.glassdock.widgets.dock.GlassDockWidgetProvider
+import com.nothing.glassdock.widgets.speeddial.SpeedDialConfigActivity
+import com.nothing.glassdock.widgets.speeddial.SpeedDialWidgetProvider
+
+/**
+ * Central catalog of all widgets available in DotSuite.
+ * To add a new community widget, register a [DotWidgetSpec] here.
+ */
+object DotWidgetRegistry {
+    val widgets: List<DotWidgetSpec> = listOf(
+        DotWidgetSpec(
+            id = "glass_dock",
+            title = "iPhone Glass Dock",
+            description = "Frosted liquid-glass dock for stock Nothing Launcher or as a 4-app home widget.",
+            author = "Touhid Hasan",
+            authorGithub = "@touhidhtonu",
+            sizeLabel = "4×1 · DOCK",
+            category = "DOCK",
+            providerClass = GlassDockWidgetProvider::class.java,
+            configActivityClass = DockConfigActivity::class.java
+        ),
+        DotWidgetSpec(
+            id = "speed_dial_ice",
+            title = "Speed Dial & ICE",
+            description = "One-tap Call & WhatsApp for top 3 contacts with Blood Group and SOS emergency dial.",
+            author = "Touhid Hasan",
+            authorGithub = "@touhidhtonu",
+            sizeLabel = "4×2 · EMERGENCY",
+            category = "EMERGENCY",
+            providerClass = SpeedDialWidgetProvider::class.java,
+            configActivityClass = SpeedDialConfigActivity::class.java
+        ),
+        DotWidgetSpec(
+            id = "dot_clock",
+            title = "Dot Glass Clock",
+            description = "Minimal frosted-glass clock & date widget using Nothing dot-matrix typography.",
+            author = "Touhid Hasan",
+            authorGithub = "@touhidhtonu",
+            sizeLabel = "4×2 · CLOCK",
+            category = "CLOCK",
+            providerClass = DotClockWidgetProvider::class.java,
+            configActivityClass = null
+        )
+    )
+}

@@ -1,4 +1,4 @@
-package com.nothing.glassdock
+package com.nothing.glassdock.widgets.dock
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.RemoteViews
+import com.nothing.glassdock.R
+import com.nothing.glassdock.core.GlassRenderer
 
 class GlassDockWidgetProvider : AppWidgetProvider() {
 
@@ -62,8 +64,11 @@ class GlassDockWidgetProvider : AppWidgetProvider() {
 
             val glassBitmap = GlassRenderer.renderDockBackground(
                 context = context,
-                appWidgetId = appWidgetId,
-                config = config,
+                style = config.style,
+                opacityPercent = config.opacityPercent,
+                cornerRadiusDp = config.cornerRadiusDp,
+                blurRadius = config.blurRadius,
+                wallpaperFile = DockPrefs.wallpaperFile(context, appWidgetId),
                 widthPx = renderW,
                 heightPx = renderH
             )

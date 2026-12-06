@@ -1,18 +1,12 @@
-package com.nothing.glassdock
+package com.nothing.glassdock.widgets.dock
 
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.MediaStore
+import com.nothing.glassdock.core.GlassStyle
 import java.io.File
-
-enum class GlassStyle(val label: String) {
-    LIGHT_FROST("iOS Light Glass"),
-    DARK_FROST("iOS Dark Glass"),
-    ULTRA_CLEAR("Ultra Clear"),
-    NOTHING_FROST("Nothing Frost")
-}
 
 data class DockConfig(
     val slots: List<String?>,

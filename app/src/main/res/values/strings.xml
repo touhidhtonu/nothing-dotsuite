@@ -3,6 +3,10 @@
     <string name="app_name">DotSuite</string>
     <string name="widget_name">Glass Dock</string>
     <string name="widget_description">iPhone-style frosted glass dock with 4 customizable app shortcuts for Nothing OS</string>
+    <string name="dot_clock_name">Dot Glass Clock</string>
+    <string name="dot_clock_description">Minimal frosted-glass clock and date widget with Nothing dot-matrix font</string>
+    <string name="speed_dial_name">Speed Dial &amp; ICE</string>
+    <string name="speed_dial_description">One-tap Call and WhatsApp for top 3 contacts with Blood Group and SOS number</string>
     <string name="slot_1">Slot 1</string>
     <string name="slot_2">Slot 2</string>
     <string name="slot_3">Slot 3</string>
