@@ -58,23 +58,252 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Open-source Nothing OS widget gallery by community contributors"
+            android:text="Open-source Nothing OS widget suite by community contributors"
             android:textColor="@color/text_secondary"
             android:textSize="12sp" />
+
+        <!-- Sleek Category Filter Bar -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:scrollbars="none">
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/gal_chip_category"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:chipSpacingHorizontal="8dp"
+                app:selectionRequired="true"
+                app:singleLine="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/gal_cat_all"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:text="ALL"
+                    android:textColor="@color/nothing_toggle_text"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/nothing_toggle_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipStrokeColor="@color/nothing_border"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/gal_cat_clock"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="CLOCK"
+                    android:textColor="@color/nothing_toggle_text"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/nothing_toggle_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipStrokeColor="@color/nothing_border"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/gal_cat_prod"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="PRODUCTIVITY"
+                    android:textColor="@color/nothing_toggle_text"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/nothing_toggle_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipStrokeColor="@color/nothing_border"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/gal_cat_util"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="UTILITY"
+                    android:textColor="@color/nothing_toggle_text"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/nothing_toggle_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipStrokeColor="@color/nothing_border"
+                    app:chipStrokeWidth="1dp" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/gal_cat_media"
+                    style="@style/Widget.Material3.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="MEDIA"
+                    android:textColor="@color/nothing_toggle_text"
+                    app:checkedIconVisible="false"
+                    app:chipBackgroundColor="@color/nothing_toggle_bg"
+                    app:chipCornerRadius="18dp"
+                    app:chipStrokeColor="@color/nothing_border"
+                    app:chipStrokeWidth="1dp" />
+            </com.google.android.material.chip.ChipGroup>
+        </HorizontalScrollView>
 
         <!-- Dynamic Widget Gallery Container -->
         <LinearLayout
             android:id="@+id/widget_gallery_container"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:orientation="vertical" />
+
+        <!-- Suite Theme & Preset Share Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            app:cardBackgroundColor="@color/nothing_surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/nothing_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <View
+                        android:layout_width="6dp"
+                        android:layout_height="6dp"
+                        android:layout_marginEnd="8dp"
+                        android:background="@drawable/dot_red" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ndot"
+                        android:text="SUITE THEME &amp; PRESET SYNC"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:text="One-tap style sync across all widgets or export/import JSON presets."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/gal_preset_red"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:layout_marginEnd="6dp"
+                            android:backgroundTint="@color/nothing_surface_elevated"
+                            android:text="Nothing Red"
+                            android:textColor="@color/text_primary"
+                            android:textSize="11sp"
+                            app:cornerRadius="19dp"
+                            app:strokeColor="@color/nothing_border" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/gal_preset_mono"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:layout_marginEnd="6dp"
+                            android:backgroundTint="@color/nothing_surface_elevated"
+                            android:text="Mono Dark"
+                            android:textColor="@color/text_primary"
+                            android:textSize="11sp"
+                            app:cornerRadius="19dp"
+                            app:strokeColor="@color/nothing_border" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/gal_preset_light"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:layout_marginEnd="6dp"
+                            android:backgroundTint="@color/nothing_surface_elevated"
+                            android:text="Light Frost"
+                            android:textColor="@color/text_primary"
+                            android:textSize="11sp"
+                            app:cornerRadius="19dp"
+                            app:strokeColor="@color/nothing_border" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/gal_preset_clear"
+                            style="@style/Widget.Material3.Button.OutlinedButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="38dp"
+                            android:backgroundTint="@color/nothing_surface_elevated"
+                            android:text="Ultra Clear"
+                            android:textColor="@color/text_primary"
+                            android:textSize="11sp"
+                            app:cornerRadius="19dp"
+                            app:strokeColor="@color/nothing_border" />
+                    </LinearLayout>
+                </HorizontalScrollView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/gal_btn_export_preset"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/nothing_surface_elevated"
+                        android:text="SHARE PRESET"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp"
+                        app:cornerRadius="21dp"
+                        app:strokeColor="@color/nothing_border" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/gal_btn_import_preset"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:text="IMPORT PRESET"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp"
+                        app:cornerRadius="21dp"
+                        app:strokeColor="@color/nothing_border" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <!-- Open Source & Contributor CTA Card -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="12dp"
             app:cardBackgroundColor="@color/nothing_surface"
             app:cardCornerRadius="24dp"
             app:cardElevation="0dp"

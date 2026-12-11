@@ -11,6 +11,14 @@
     <string name="progress_description">Nothing LED dot-matrix progress bar for Day, Month, and Year progress</string>
     <string name="prayer_name">Prayer Times</string>
     <string name="prayer_description">Offline 5-Waqt prayer times, Hijri date, and next namaz countdown in Nothing style</string>
+    <string name="focus_name">Dot Focus</string>
+    <string name="focus_description">One-tap Pomodoro focus &amp; break countdown timer with LED dot progress in Nothing style</string>
+    <string name="telemetry_name">System Telemetry</string>
+    <string name="telemetry_description">Live battery health, RAM usage, and storage LED dot-matrix monitor</string>
+    <string name="weather_name">Nothing Weather</string>
+    <string name="weather_description">Nothing dot-matrix weather glyph, temperature, humidity, and wind with offline cache</string>
+    <string name="music_name">Music Bar</string>
+    <string name="music_description">Frosted glass media controller with Nothing dot-matrix equalizer and quick transport buttons</string>
     <string name="slot_1">Slot 1</string>
     <string name="slot_2">Slot 2</string>
     <string name="slot_3">Slot 3</string>

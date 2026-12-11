@@ -5,12 +5,20 @@ import com.nothing.glassdock.widgets.clock.DotClockConfigActivity
 import com.nothing.glassdock.widgets.clock.DotClockWidgetProvider
 import com.nothing.glassdock.widgets.dock.DockConfigActivity
 import com.nothing.glassdock.widgets.dock.GlassDockWidgetProvider
+import com.nothing.glassdock.widgets.focus.FocusConfigActivity
+import com.nothing.glassdock.widgets.focus.FocusWidgetProvider
+import com.nothing.glassdock.widgets.music.MusicConfigActivity
+import com.nothing.glassdock.widgets.music.MusicWidgetProvider
 import com.nothing.glassdock.widgets.prayer.PrayerConfigActivity
 import com.nothing.glassdock.widgets.prayer.PrayerWidgetProvider
 import com.nothing.glassdock.widgets.progress.ProgressConfigActivity
 import com.nothing.glassdock.widgets.progress.ProgressWidgetProvider
 import com.nothing.glassdock.widgets.speeddial.SpeedDialConfigActivity
 import com.nothing.glassdock.widgets.speeddial.SpeedDialWidgetProvider
+import com.nothing.glassdock.widgets.telemetry.TelemetryConfigActivity
+import com.nothing.glassdock.widgets.telemetry.TelemetryWidgetProvider
+import com.nothing.glassdock.widgets.weather.WeatherConfigActivity
+import com.nothing.glassdock.widgets.weather.WeatherWidgetProvider
 
 /**
  * Central catalog of all widgets available in DotSuite.
@@ -77,6 +85,54 @@ object DotWidgetRegistry {
             providerClass = PrayerWidgetProvider::class.java,
             configActivityClass = PrayerConfigActivity::class.java,
             previewLayoutResId = R.layout.widget_prayer_times
+        ),
+        DotWidgetSpec(
+            id = "dot_focus",
+            title = "Dot Focus",
+            description = "One-tap Pomodoro focus & break countdown with LED dot progress.",
+            author = "Touhid Hasan",
+            authorGithub = "@touhidhtonu",
+            sizeLabel = "4×2 · FOCUS",
+            category = "PRODUCTIVITY",
+            providerClass = FocusWidgetProvider::class.java,
+            configActivityClass = FocusConfigActivity::class.java,
+            previewLayoutResId = R.layout.widget_dot_focus
+        ),
+        DotWidgetSpec(
+            id = "system_stats",
+            title = "System Telemetry",
+            description = "Live Battery temp, RAM, and Disk LED dot-matrix hardware monitor.",
+            author = "Touhid Hasan",
+            authorGithub = "@touhidhtonu",
+            sizeLabel = "4×2 · TELEMETRY",
+            category = "UTILITY",
+            providerClass = TelemetryWidgetProvider::class.java,
+            configActivityClass = TelemetryConfigActivity::class.java,
+            previewLayoutResId = R.layout.widget_telemetry
+        ),
+        DotWidgetSpec(
+            id = "dot_weather",
+            title = "Nothing Weather",
+            description = "Dot-matrix weather glyph, temperature & humidity with offline cache.",
+            author = "Touhid Hasan",
+            authorGithub = "@touhidhtonu",
+            sizeLabel = "4×2 · WEATHER",
+            category = "UTILITY",
+            providerClass = WeatherWidgetProvider::class.java,
+            configActivityClass = WeatherConfigActivity::class.java,
+            previewLayoutResId = R.layout.widget_weather
+        ),
+        DotWidgetSpec(
+            id = "music_bar",
+            title = "Music Bar",
+            description = "Glass media transport controls & Nothing dot-matrix equalizer.",
+            author = "Touhid Hasan",
+            authorGithub = "@touhidhtonu",
+            sizeLabel = "4×1 · MEDIA",
+            category = "MEDIA",
+            providerClass = MusicWidgetProvider::class.java,
+            configActivityClass = MusicConfigActivity::class.java,
+            previewLayoutResId = R.layout.widget_music_bar
         )
     )
 }

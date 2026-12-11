@@ -113,7 +113,7 @@ object ProgressRenderer {
             }
         }
 
-        return bmp
+        return bitmap
     }
 
     private fun buildRows(mode: ProgressMode): List<ProgressRow> {
