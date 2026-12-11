@@ -1,7 +1,6 @@
 package com.nothing.glassdock.widgets.progress
 
 import android.content.Context
-import android.graphics.Color
 import com.nothing.glassdock.core.GlassBackgroundHelper
 import com.nothing.glassdock.core.GlassStyle
 import com.nothing.glassdock.widgets.clock.ClockAccent
@@ -26,15 +25,15 @@ data class ProgressConfig(
     val dotCount: Int = 20
 ) {
     fun resolvedPrimaryTextColor(): Int = when (textMode) {
-        ClockTextMode.LIGHT -> Color.WHITE
-        ClockTextMode.DARK -> Color.parseColor("#141418")
-        ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) Color.parseColor("#141418") else Color.WHITE
+        ClockTextMode.LIGHT -> 0xFFFFFFFF.toInt()
+        ClockTextMode.DARK -> 0xFF141418.toInt()
+        ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) 0xFF141418.toInt() else 0xFFFFFFFF.toInt()
     }
 
     fun resolvedSecondaryTextColor(): Int = when (textMode) {
-        ClockTextMode.LIGHT -> Color.argb(175, 255, 255, 255)
-        ClockTextMode.DARK -> Color.argb(170, 20, 20, 24)
-        ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) Color.argb(170, 20, 20, 24) else Color.argb(175, 255, 255, 255)
+        ClockTextMode.LIGHT -> 0xAFFFFFFF.toInt()
+        ClockTextMode.DARK -> 0xAA141418.toInt()
+        ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) 0xAA141418.toInt() else 0xAFFFFFFF.toInt()
     }
 }
 

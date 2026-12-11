@@ -1,7 +1,6 @@
 package com.nothing.glassdock.widgets.clock
 
 import android.content.Context
-import android.graphics.Color
 import com.nothing.glassdock.R
 import com.nothing.glassdock.core.GlassBackgroundHelper
 import com.nothing.glassdock.core.GlassStyle
@@ -17,11 +16,11 @@ enum class ClockDesign(val label: String, val layoutRes: Int) {
 }
 
 enum class ClockAccent(val label: String, val colorInt: Int) {
-    AMBER("Orange", Color.parseColor("#FFAF00")),
-    NOTHING_RED("Red", Color.parseColor("#D71920")),
-    PURE_WHITE("White", Color.parseColor("#FFFFFF")),
-    ICE_BLUE("Blue", Color.parseColor("#38BDF8")),
-    MATRIX_GREEN("Green", Color.parseColor("#22C55E"))
+    AMBER("Orange", 0xFFFFAF00.toInt()),
+    NOTHING_RED("Red", 0xFFD71920.toInt()),
+    PURE_WHITE("White", 0xFFFFFFFF.toInt()),
+    ICE_BLUE("Blue", 0xFF38BDF8.toInt()),
+    MATRIX_GREEN("Green", 0xFF22C55E.toInt())
 }
 
 enum class ClockTimeFormat(val label: String) {
@@ -65,17 +64,17 @@ data class DotClockConfig(
 ) {
     fun resolvedPrimaryTextColor(): Int {
         return when (textMode) {
-            ClockTextMode.LIGHT -> Color.WHITE
-            ClockTextMode.DARK -> Color.parseColor("#141418")
-            ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) Color.parseColor("#141418") else Color.WHITE
+            ClockTextMode.LIGHT -> 0xFFFFFFFF.toInt()
+            ClockTextMode.DARK -> 0xFF141418.toInt()
+            ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) 0xFF141418.toInt() else 0xFFFFFFFF.toInt()
         }
     }
 
     fun resolvedSecondaryTextColor(): Int {
         return when (textMode) {
-            ClockTextMode.LIGHT -> Color.argb(185, 255, 255, 255)
-            ClockTextMode.DARK -> Color.argb(180, 20, 20, 24)
-            ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) Color.argb(180, 20, 20, 24) else Color.argb(185, 255, 255, 255)
+            ClockTextMode.LIGHT -> 0xB9FFFFFF.toInt()
+            ClockTextMode.DARK -> 0xB4141418.toInt()
+            ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) 0xB4141418.toInt() else 0xB9FFFFFF.toInt()
         }
     }
 }
