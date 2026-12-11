@@ -3,6 +3,7 @@ package com.nothing.glassdock.widgets.clock
 import android.content.Context
 import com.nothing.glassdock.R
 import com.nothing.glassdock.core.GlassBackgroundHelper
+import com.nothing.glassdock.core.GlassContrastResolver
 import com.nothing.glassdock.core.GlassStyle
 import java.io.File
 import java.util.Calendar
@@ -62,21 +63,9 @@ data class DotClockConfig(
     val showBattery: Boolean = true,
     val showDate: Boolean = true
 ) {
-    fun resolvedPrimaryTextColor(): Int {
-        return when (textMode) {
-            ClockTextMode.LIGHT -> 0xFFFFFFFF.toInt()
-            ClockTextMode.DARK -> 0xFF141418.toInt()
-            ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) 0xFF141418.toInt() else 0xFFFFFFFF.toInt()
-        }
-    }
+    fun resolvedPrimaryTextColor(): Int = GlassContrastResolver.resolvePrimary(textMode, style)
 
-    fun resolvedSecondaryTextColor(): Int {
-        return when (textMode) {
-            ClockTextMode.LIGHT -> 0xB9FFFFFF.toInt()
-            ClockTextMode.DARK -> 0xB4141418.toInt()
-            ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) 0xB4141418.toInt() else 0xB9FFFFFF.toInt()
-        }
-    }
+    fun resolvedSecondaryTextColor(): Int = GlassContrastResolver.resolveSecondary(textMode, style)
 }
 
 object DotClockPrefs {

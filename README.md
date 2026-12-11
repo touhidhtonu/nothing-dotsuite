@@ -26,8 +26,18 @@ An open-source, lightweight customization & widget suite crafted for **Nothing O
   - Nothing LED dot-matrix progress bar for **Day + Year**, **Day Only**, **Month Only**, or **Year Only** with customizable dot density, accent color, and auto updates.
 - **Prayer Times (`4×2`):**
   - Offline 5-Waqt prayer schedule (Fajr, Dhuhr, Asr, Maghrib, Isha), Hijri date, and automatic next-prayer countdown with city presets & Hanafi/Shafi support.
+- **Dot Focus (`4×2`):**
+  - One-tap Pomodoro focus & break timer (`25m`, `45m`, `15m`) using live `Chronometer` countdown, LED dot progress bar, and completed session counter.
+- **System Telemetry (`4×2`):**
+  - Battery level/temperature (`°C`/`°F`), charging status, RAM usage, and internal storage LED dot-matrix bars.
+- **Nothing Weather (`4×2`):**
+  - Dot-matrix 9×9 weather glyph, temperature, feels-like, humidity, and wind backed by Open-Meteo with offline cache fallback.
+- **Music Bar (`4×1`):**
+  - Frosted media bar with universal `Prev` / `Play-Pause` / `Next` controls, LED equalizer, and optional Notification Listener live track metadata.
+- **Suite Theme & Preset Sync:**
+  - Category filters in the gallery, 1-tap theme presets across all widgets, and JSON preset Export / Share / Import.
 - **Customizable Glass Engine:**
-  - Every widget supports `iOS Light`, `iOS Dark`, `Ultra Clear`, and `Nothing Frost` styles with adjustable **Opacity** and **Corner Radius**.
+  - Every widget supports `iOS Light`, `iOS Dark`, `Ultra Clear`, and `Nothing Frost` styles with adjustable **Opacity**, **Corner Radius**, **Blur**, **Accent Color**, and **Text Contrast**.
 
 ---
 
@@ -48,9 +58,9 @@ An open-source, lightweight customization & widget suite crafted for **Nothing O
 ```bash
 git clone https://github.com/touhidhtonu/nothing-dotsuite.git
 cd nothing-dotsuite
-./gradlew assembleDebug
+gradle testDebugUnitTest assembleDebug
 ```
-Or open the project directly in **Android Studio** (JDK 17, Android SDK 35).
+Or open the project directly in **Android Studio** (JDK 17+, Android SDK 35, Gradle 9.9.3 via `gradle/libs.versions.toml`).
 
 ---
 
@@ -59,22 +69,29 @@ Or open the project directly in **Android Studio** (JDK 17, Android SDK 35).
 ```text
 .
 ├── .github/workflows/build-apk.yml        # CI workflow (JDK 17 + Gradle 9.9.3)
+├── gradle/libs.versions.toml              # Centralized Gradle Version Catalog
 ├── app/src/main/
 │   ├── AndroidManifest.xml
 │   ├── java/com/nothing/glassdock/
-│   │   ├── core/                          # Shared GlassRenderer, GlassStyle & BaseGlassWidgetProvider
-│   │   ├── gallery/MainActivity.kt        # In-app Widget Gallery UI
-│   │   ├── registry/                      # DotWidgetSpec & DotWidgetRegistry catalog
+│   │   ├── core/                          # Shared GlassRenderer, GlassAppearanceBinder, GlassStyle & BaseGlassWidgetProvider
+│   │   ├── gallery/MainActivity.kt        # Open/Closed In-App Widget Gallery & Theme Host
+│   │   ├── presets/                       # PresetCodec & PresetManager (JSON export/import & sync)
+│   │   ├── registry/                      # DotWidgetSpec, DotWidgetAdapter & DotWidgetRegistry catalog
 │   │   └── widgets/
 │   │       ├── clock/                     # Dot Glass Clock & Calendar widget
-│   │       ├── dock/                      # iPhone Glass Dock widget & config
+│   │       ├── dock/                      # iPhone Glass Dock widget, wallpaper & app-picker helpers
+│   │       ├── focus/                     # Dot Focus Pomodoro timer widget
+│   │       ├── music/                     # Music Bar media controls & NotificationListenerService
 │   │       ├── prayer/                    # Offline 5-Waqt Prayer Times widget
 │   │       ├── progress/                  # Day, Month & Year Dot Progress widget
-│   │       └── speeddial/                 # Speed Dial & ICE Emergency widget
+│   │       ├── speeddial/                 # Speed Dial & ICE Emergency widget
+│   │       ├── telemetry/                 # Battery, RAM & Disk LED Telemetry widget
+│   │       └── weather/                   # Dot-matrix Nothing Weather widget
 │   └── res/
 │       ├── font/ndot.ttf                  # Doto dot-matrix typography (OFL)
-│       ├── layout/                        # Material 3 OLED dark layouts
-│       └── xml/glass_dock_widget_info.xml # Widget metadata
+│       ├── layout/                        # Material 3 OLED dark layouts, previews & shared includes
+│       └── xml/                           # Widget provider metadata (with previewLayout)
+├── app/src/test/                          # Pure-JVM JUnit unit tests for engines & codecs
 ├── CONTRIBUTING.md
 └── LICENSE
 ```

@@ -2,6 +2,7 @@ package com.nothing.glassdock.widgets.prayer
 
 import android.content.Context
 import com.nothing.glassdock.core.GlassBackgroundHelper
+import com.nothing.glassdock.core.GlassContrastResolver
 import com.nothing.glassdock.core.GlassStyle
 import com.nothing.glassdock.widgets.clock.ClockAccent
 import com.nothing.glassdock.widgets.clock.ClockTextMode
@@ -45,17 +46,9 @@ data class PrayerConfig(
     val accent: ClockAccent = ClockAccent.AMBER,
     val textMode: ClockTextMode = ClockTextMode.AUTO
 ) {
-    fun resolvedPrimaryTextColor(): Int = when (textMode) {
-        ClockTextMode.LIGHT -> 0xFFFFFFFF.toInt()
-        ClockTextMode.DARK -> 0xFF141418.toInt()
-        ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) 0xFF141418.toInt() else 0xFFFFFFFF.toInt()
-    }
+    fun resolvedPrimaryTextColor(): Int = GlassContrastResolver.resolvePrimary(textMode, style)
 
-    fun resolvedSecondaryTextColor(): Int = when (textMode) {
-        ClockTextMode.LIGHT -> 0xAFFFFFFF.toInt()
-        ClockTextMode.DARK -> 0xAA141418.toInt()
-        ClockTextMode.AUTO -> if (style == GlassStyle.LIGHT_FROST) 0xAA141418.toInt() else 0xAFFFFFFF.toInt()
-    }
+    fun resolvedSecondaryTextColor(): Int = GlassContrastResolver.resolveSecondary(textMode, style)
 }
 
 object PrayerPrefs {

@@ -36,7 +36,8 @@ object DotWidgetRegistry {
             category = "DOCK",
             providerClass = GlassDockWidgetProvider::class.java,
             configActivityClass = DockConfigActivity::class.java,
-            previewLayoutResId = R.layout.widget_glass_dock
+            previewLayoutResId = R.layout.widget_glass_dock,
+            adapter = DockWidgetAdapter
         ),
         DotWidgetSpec(
             id = "speed_dial_ice",
@@ -48,7 +49,8 @@ object DotWidgetRegistry {
             category = "EMERGENCY",
             providerClass = SpeedDialWidgetProvider::class.java,
             configActivityClass = SpeedDialConfigActivity::class.java,
-            previewLayoutResId = R.layout.widget_speed_dial
+            previewLayoutResId = R.layout.widget_speed_dial,
+            adapter = SpeedDialWidgetAdapter
         ),
         DotWidgetSpec(
             id = "dot_clock",
@@ -60,7 +62,8 @@ object DotWidgetRegistry {
             category = "CLOCK",
             providerClass = DotClockWidgetProvider::class.java,
             configActivityClass = DotClockConfigActivity::class.java,
-            previewLayoutResId = R.layout.widget_dot_clock
+            previewLayoutResId = R.layout.widget_dot_clock,
+            adapter = DotClockWidgetAdapter
         ),
         DotWidgetSpec(
             id = "dot_progress",
@@ -72,7 +75,8 @@ object DotWidgetRegistry {
             category = "PRODUCTIVITY",
             providerClass = ProgressWidgetProvider::class.java,
             configActivityClass = ProgressConfigActivity::class.java,
-            previewLayoutResId = R.layout.widget_dot_progress
+            previewLayoutResId = R.layout.widget_dot_progress,
+            adapter = ProgressWidgetAdapter
         ),
         DotWidgetSpec(
             id = "prayer_times",
@@ -84,7 +88,8 @@ object DotWidgetRegistry {
             category = "UTILITY",
             providerClass = PrayerWidgetProvider::class.java,
             configActivityClass = PrayerConfigActivity::class.java,
-            previewLayoutResId = R.layout.widget_prayer_times
+            previewLayoutResId = R.layout.widget_prayer_times,
+            adapter = PrayerWidgetAdapter
         ),
         DotWidgetSpec(
             id = "dot_focus",
@@ -96,7 +101,8 @@ object DotWidgetRegistry {
             category = "PRODUCTIVITY",
             providerClass = FocusWidgetProvider::class.java,
             configActivityClass = FocusConfigActivity::class.java,
-            previewLayoutResId = R.layout.widget_dot_focus
+            previewLayoutResId = R.layout.widget_dot_focus,
+            adapter = FocusWidgetAdapter
         ),
         DotWidgetSpec(
             id = "system_stats",
@@ -108,7 +114,8 @@ object DotWidgetRegistry {
             category = "UTILITY",
             providerClass = TelemetryWidgetProvider::class.java,
             configActivityClass = TelemetryConfigActivity::class.java,
-            previewLayoutResId = R.layout.widget_telemetry
+            previewLayoutResId = R.layout.widget_telemetry,
+            adapter = TelemetryWidgetAdapter
         ),
         DotWidgetSpec(
             id = "dot_weather",
@@ -120,7 +127,8 @@ object DotWidgetRegistry {
             category = "UTILITY",
             providerClass = WeatherWidgetProvider::class.java,
             configActivityClass = WeatherConfigActivity::class.java,
-            previewLayoutResId = R.layout.widget_weather
+            previewLayoutResId = R.layout.widget_weather,
+            adapter = WeatherWidgetAdapter
         ),
         DotWidgetSpec(
             id = "music_bar",
@@ -132,7 +140,8 @@ object DotWidgetRegistry {
             category = "MEDIA",
             providerClass = MusicWidgetProvider::class.java,
             configActivityClass = MusicConfigActivity::class.java,
-            previewLayoutResId = R.layout.widget_music_bar
+            previewLayoutResId = R.layout.widget_music_bar,
+            adapter = MusicWidgetAdapter
         )
     )
 }
