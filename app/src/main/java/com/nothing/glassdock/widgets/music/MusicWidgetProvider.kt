@@ -108,6 +108,14 @@ class MusicWidgetProvider : BaseGlassWidgetProvider() {
             includeClickIntents = false
         )
 
+        fun resolvePlayerLabel(context: Context, pkg: String): String {
+            if (pkg.isBlank()) return ""
+            return runCatching {
+                val ai = context.packageManager.getApplicationInfo(pkg, 0)
+                context.packageManager.getApplicationLabel(ai).toString()
+            }.getOrDefault("")
+        }
+
         private fun buildRemoteViews(
             context: Context,
             appWidgetId: Int,
@@ -119,11 +127,11 @@ class MusicWidgetProvider : BaseGlassWidgetProvider() {
             val config = MusicPrefs.loadConfig(context, appWidgetId)
             val snap = MusicPrefs.loadTrack(context)
             val am = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            val hasAccess = DotMediaListenerService.isEnabled(context)
+            val playerLabel = resolvePlayerLabel(context, config.playerPackage)
             val (title, artist, isPlaying) = MusicStateHelper.resolveDisplayLines(
                 snapshot = snap,
                 audioManagerActive = am?.isMusicActive == true,
-                hasListenerAccess = hasAccess
+                playerLabel = playerLabel
             )
 
             val views = RemoteViews(context.packageName, R.layout.widget_music_bar)
@@ -181,8 +189,9 @@ class MusicWidgetProvider : BaseGlassWidgetProvider() {
                 views.setOnClickPendingIntent(R.id.mus_btn_play, actionPending(context, appWidgetId, ACTION_PLAY_PAUSE, 2))
                 views.setOnClickPendingIntent(R.id.mus_btn_next, actionPending(context, appWidgetId, ACTION_NEXT, 3))
 
-                val launchIntent = if (snap.packageName.isNotBlank()) {
-                    context.packageManager.getLaunchIntentForPackage(snap.packageName)
+                val targetPkg = config.playerPackage.ifBlank { snap.packageName }
+                val launchIntent = if (targetPkg.isNotBlank()) {
+                    context.packageManager.getLaunchIntentForPackage(targetPkg)
                 } else {
                     null
                 } ?: Intent(context, MusicConfigActivity::class.java).apply {

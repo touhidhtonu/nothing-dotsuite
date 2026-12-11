@@ -7,24 +7,32 @@ import org.junit.Test
 class MusicStateHelperTest {
 
     @Test
-    fun resolveDisplayLines_fallsBackGracefullyWithoutMetadata() {
+    fun resolveDisplayLines_handlesIdleActiveAndPlayerShortcut() {
         val empty = TrackSnapshot()
         val (titleIdle, subIdle, activeIdle) = MusicStateHelper.resolveDisplayLines(
             snapshot = empty,
             audioManagerActive = false,
-            hasListenerAccess = false
+            playerLabel = ""
         )
         assertEquals("NOTHING AUDIO", titleIdle)
-        assertEquals("GRANT ACCESS FOR TRACK INFO", subIdle)
+        assertEquals("TAP PLAY TO RESUME", subIdle)
         assertEquals(false, activeIdle)
+
+        val (titleShortcut, subShortcut, _) = MusicStateHelper.resolveDisplayLines(
+            snapshot = empty,
+            audioManagerActive = false,
+            playerLabel = "Spotify"
+        )
+        assertEquals("NOTHING AUDIO", titleShortcut)
+        assertEquals("TAP TO OPEN SPOTIFY", subShortcut)
 
         val (titlePlaying, subPlaying, activePlaying) = MusicStateHelper.resolveDisplayLines(
             snapshot = empty,
             audioManagerActive = true,
-            hasListenerAccess = true
+            playerLabel = "Spotify"
         )
         assertEquals("AUDIO PLAYING", titlePlaying)
-        assertEquals("MEDIA SESSION ACTIVE", subPlaying)
+        assertEquals("PLAYING ON SPOTIFY", subPlaying)
         assertEquals(true, activePlaying)
     }
 

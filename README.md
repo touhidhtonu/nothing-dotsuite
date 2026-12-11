@@ -33,7 +33,7 @@ An open-source, lightweight customization & widget suite crafted for **Nothing O
 - **Nothing Weather (`4×2`):**
   - Dot-matrix 9×9 weather glyph, temperature, feels-like, humidity, and wind backed by Open-Meteo with offline cache fallback.
 - **Music Bar (`4×1`):**
-  - Frosted media bar with universal `Prev` / `Play-Pause` / `Next` controls, LED equalizer, and optional Notification Listener live track metadata.
+  - Frosted media bar with universal `Prev` / `Play-Pause` / `Next` controls, LED equalizer, and custom preferred music player shortcut.
 - **Suite Theme & Preset Sync:**
   - Category filters in the gallery, 1-tap theme presets across all widgets, and JSON preset Export / Share / Import.
 - **Customizable Glass Engine:**
@@ -81,7 +81,7 @@ Or open the project directly in **Android Studio** (JDK 17+, Android SDK 35, Gra
 │   │       ├── clock/                     # Dot Glass Clock & Calendar widget
 │   │       ├── dock/                      # iPhone Glass Dock widget, wallpaper & app-picker helpers
 │   │       ├── focus/                     # Dot Focus Pomodoro timer widget
-│   │       ├── music/                     # Music Bar media controls & NotificationListenerService
+│   │       ├── music/                     # Music Bar media controls & player launcher
 │   │       ├── prayer/                    # Offline 5-Waqt Prayer Times widget
 │   │       ├── progress/                  # Day, Month & Year Dot Progress widget
 │   │       ├── speeddial/                 # Speed Dial & ICE Emergency widget

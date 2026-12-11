@@ -1,5 +1,7 @@
 package com.nothing.glassdock.widgets.music
 
+import java.util.Locale
+
 data class TrackSnapshot(
     val title: String = "",
     val artist: String = "",
@@ -24,7 +26,7 @@ object MusicStateHelper {
     fun resolveDisplayLines(
         snapshot: TrackSnapshot,
         audioManagerActive: Boolean,
-        hasListenerAccess: Boolean
+        playerLabel: String = ""
     ): Triple<String, String, Boolean> {
         val active = snapshot.isPlaying || audioManagerActive
         val title = when {
@@ -32,10 +34,12 @@ object MusicStateHelper {
             active -> "AUDIO PLAYING"
             else -> "NOTHING AUDIO"
         }
+        val cleanPlayer = playerLabel.trim().uppercase(Locale.ENGLISH)
         val artist = when {
             snapshot.artist.isNotBlank() -> truncateLabel(snapshot.artist, 28)
-            !hasListenerAccess -> "GRANT ACCESS FOR TRACK INFO"
+            active && cleanPlayer.isNotEmpty() -> "PLAYING ON ${truncateLabel(cleanPlayer, 18)}"
             active -> "MEDIA SESSION ACTIVE"
+            cleanPlayer.isNotEmpty() -> "TAP TO OPEN ${truncateLabel(cleanPlayer, 16)}"
             else -> "TAP PLAY TO RESUME"
         }
         return Triple(title, artist, active)

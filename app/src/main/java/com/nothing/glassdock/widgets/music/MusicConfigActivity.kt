@@ -4,7 +4,6 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
 import android.os.Bundle
-import android.provider.Settings
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -19,14 +18,18 @@ import com.nothing.glassdock.core.BaseGlassWidgetProvider
 import com.nothing.glassdock.core.GlassAppearanceBinder
 import com.nothing.glassdock.core.GlassBackgroundHelper
 import com.nothing.glassdock.core.GlassRenderer
+import com.nothing.glassdock.widgets.dock.DockAppPickerDialog
+import java.util.concurrent.Executors
 
 class MusicConfigActivity : AppCompatActivity() {
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
     private var isConfigureLaunch = false
     private lateinit var config: MusicConfig
+    private lateinit var playerStatusText: TextView
 
-    private lateinit var listenerStatusText: TextView
+    private val bgExecutor = Executors.newSingleThreadExecutor()
+    private var cachedApps: List<DockAppPickerDialog.AppEntry>? = null
 
     private val pickBgLauncher = registerForActivityResult(
         ActivityResultContracts.PickVisualMedia()
@@ -63,14 +66,10 @@ class MusicConfigActivity : AppCompatActivity() {
         }
 
         config = MusicPrefs.loadConfig(this, appWidgetId)
-        listenerStatusText = findViewById(R.id.mus_listener_status)
+        playerStatusText = findViewById(R.id.mus_listener_status)
 
         findViewById<MaterialButton>(R.id.mus_btn_grant_listener).setOnClickListener {
-            runCatching {
-                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-            }.onFailure {
-                Toast.makeText(this, "Open Settings -> Notification Access for DotSuite", Toast.LENGTH_LONG).show()
-            }
+            openPlayerPicker()
         }
 
         val switchEq = findViewById<MaterialSwitch>(R.id.mus_switch_eq)
@@ -99,21 +98,47 @@ class MusicConfigActivity : AppCompatActivity() {
             saveAndApply()
         }
 
+        refreshPlayerLabel()
         refreshLivePreview()
     }
 
-    override fun onResume() {
-        super.onResume()
-        refreshListenerStatus()
-        refreshLivePreview()
+    override fun onDestroy() {
+        super.onDestroy()
+        bgExecutor.shutdownNow()
     }
 
-    private fun refreshListenerStatus() {
-        val enabled = DotMediaListenerService.isEnabled(this)
-        listenerStatusText.text = if (enabled) {
-            "STATUS: CONNECTED · LIVE METADATA ACTIVE"
+    private fun openPlayerPicker() {
+        val existing = cachedApps
+        if (existing != null) {
+            DockAppPickerDialog.show(this, 0, existing) { pkg ->
+                config = config.copy(playerPackage = pkg)
+                refreshPlayerLabel()
+                refreshLivePreview()
+            }
+            return
+        }
+        Toast.makeText(this, "Loading apps...", Toast.LENGTH_SHORT).show()
+        bgExecutor.execute {
+            val apps = DockAppPickerDialog.loadInstalledApps(packageManager)
+            cachedApps = apps
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    DockAppPickerDialog.show(this, 0, apps) { pkg ->
+                        config = config.copy(playerPackage = pkg)
+                        refreshPlayerLabel()
+                        refreshLivePreview()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun refreshPlayerLabel() {
+        val label = MusicWidgetProvider.resolvePlayerLabel(this, config.playerPackage)
+        playerStatusText.text = if (label.isNotBlank()) {
+            "PLAYER: ${label.uppercase()} · TAP BAR TO OPEN"
         } else {
-            "STATUS: OPTIONAL · ENABLE NOTIFICATION ACCESS FOR TRACK TITLE"
+            "PLAYER: NOT SET · CONTROLS WORK UNIVERSALLY"
         }
     }
 
@@ -136,19 +161,19 @@ class MusicConfigActivity : AppCompatActivity() {
         )
 
         val snap = MusicPrefs.loadTrack(this)
-        val hasAccess = DotMediaListenerService.isEnabled(this)
+        val playerLabel = MusicWidgetProvider.resolvePlayerLabel(this, config.playerPackage)
         val (title, artist, isPlaying) = MusicStateHelper.resolveDisplayLines(
             snapshot = snap,
             audioManagerActive = false,
-            hasListenerAccess = hasAccess
+            playerLabel = playerLabel
         )
         findViewById<ImageView>(R.id.mus_status_dot)?.setColorFilter(if (isPlaying) accent else secondary)
         findViewById<TextView>(R.id.mus_title)?.apply {
-            text = if (snap.title.isNotBlank()) title else "STARBOY · THE WEEKND"
+            text = if (snap.title.isNotBlank()) title else "NOTHING AUDIO"
             setTextColor(primary)
         }
         findViewById<TextView>(R.id.mus_artist)?.apply {
-            text = if (snap.artist.isNotBlank()) artist else "TAP PLAY TO CONTROL"
+            text = artist
             setTextColor(secondary)
         }
         findViewById<TextView>(R.id.mus_btn_prev)?.setTextColor(primary)

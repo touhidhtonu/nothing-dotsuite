@@ -21,7 +21,6 @@ import com.nothing.glassdock.widgets.focus.FocusPhase
 import com.nothing.glassdock.widgets.focus.FocusPrefs
 import com.nothing.glassdock.widgets.focus.FocusRenderer
 import com.nothing.glassdock.widgets.focus.FocusWidgetProvider
-import com.nothing.glassdock.widgets.music.DotMediaListenerService
 import com.nothing.glassdock.widgets.music.MusicPrefs
 import com.nothing.glassdock.widgets.music.MusicRenderer
 import com.nothing.glassdock.widgets.music.MusicStateHelper
@@ -464,10 +463,11 @@ internal object MusicWidgetAdapter : DotWidgetAdapter {
             )
         )
         val snap = MusicPrefs.loadTrack(context)
+        val playerLabel = MusicWidgetProvider.resolvePlayerLabel(context, cfg.playerPackage)
         val (title, artist, playing) = MusicStateHelper.resolveDisplayLines(
             snapshot = snap,
             audioManagerActive = false,
-            hasListenerAccess = DotMediaListenerService.isEnabled(context)
+            playerLabel = playerLabel
         )
         view.findViewById<ImageView>(R.id.mus_status_dot)?.setColorFilter(if (playing) accent else secondary)
         view.findViewById<TextView>(R.id.mus_title)?.apply {
@@ -475,7 +475,7 @@ internal object MusicWidgetAdapter : DotWidgetAdapter {
             setTextColor(primary)
         }
         view.findViewById<TextView>(R.id.mus_artist)?.apply {
-            text = if (snap.artist.isNotBlank()) artist else "TAP PLAY TO CONTROL"
+            text = artist
             setTextColor(secondary)
         }
         view.findViewById<TextView>(R.id.mus_btn_prev)?.setTextColor(primary)

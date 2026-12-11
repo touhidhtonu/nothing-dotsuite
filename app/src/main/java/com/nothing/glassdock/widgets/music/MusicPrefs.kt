@@ -10,7 +10,8 @@ import java.io.File
 
 data class MusicConfig(
     val visual: GlassVisualState = GlassVisualState(accent = ClockAccent.NOTHING_RED),
-    val showEqualizer: Boolean = true
+    val showEqualizer: Boolean = true,
+    val playerPackage: String = ""
 )
 
 object MusicPrefs {
@@ -35,7 +36,8 @@ object MusicPrefs {
                 accent = loadEnum("accent", ClockAccent.NOTHING_RED, ClockAccent.values()),
                 textMode = loadEnum("text_mode", ClockTextMode.AUTO, ClockTextMode.values())
             ),
-            showEqualizer = prefs.getBoolean("${p}eq", true)
+            showEqualizer = prefs.getBoolean("${p}eq", true),
+            playerPackage = prefs.getString("${p}player_pkg", "").orEmpty()
         )
     }
 
@@ -49,6 +51,7 @@ object MusicPrefs {
         editor.putString("${p}accent", config.visual.accent.name)
         editor.putString("${p}text_mode", config.visual.textMode.name)
         editor.putBoolean("${p}eq", config.showEqualizer)
+        editor.putString("${p}player_pkg", config.playerPackage)
         editor.apply()
     }
 
