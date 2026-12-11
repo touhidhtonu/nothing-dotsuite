@@ -7,16 +7,16 @@ import com.nothing.glassdock.widgets.clock.ClockAccent
 import com.nothing.glassdock.widgets.clock.ClockTextMode
 import java.io.File
 
-enum class PrayerCity(val label: String, val lat: Double, val lon: Double) {
-    DHAKA("Dhaka", 23.8103, 90.4125),
-    CHITTAGONG("Chattogram", 22.3569, 91.7832),
-    SYLHET("Sylhet", 24.8949, 91.8687),
-    RAJSHAHI("Rajshahi", 24.3745, 88.6042),
-    KHULNA("Khulna", 22.8456, 89.5403),
-    MECCA("Makkah", 21.3891, 39.8579),
-    LONDON("London", 51.5072, -0.1276),
-    DUBAI("Dubai", 25.2048, 55.2708),
-    CUSTOM("Custom", 23.8103, 90.4125)
+enum class PrayerCity(val label: String, val lat: Double, val lon: Double, val zoneId: String) {
+    DHAKA("Dhaka", 23.8103, 90.4125, "Asia/Dhaka"),
+    CHITTAGONG("Chattogram", 22.3569, 91.7832, "Asia/Dhaka"),
+    SYLHET("Sylhet", 24.8949, 91.8687, "Asia/Dhaka"),
+    RAJSHAHI("Rajshahi", 24.3745, 88.6042, "Asia/Dhaka"),
+    KHULNA("Khulna", 22.8456, 89.5403, "Asia/Dhaka"),
+    MECCA("Makkah", 21.3891, 39.8579, "Asia/Riyadh"),
+    LONDON("London", 51.5072, -0.1276, "Europe/London"),
+    DUBAI("Dubai", 25.2048, 55.2708, "Asia/Dubai"),
+    CUSTOM("Custom", 23.8103, 90.4125, "")
 }
 
 enum class PrayerMethod(val label: String, val fajrAngle: Double, val ishaAngle: Double, val ishaMinutes: Int = 0) {

@@ -49,11 +49,16 @@ object PrayerCalculator {
     private const val R2D = 180.0 / PI
 
     fun computeToday(config: PrayerConfig): PrayerTimesResult {
-        val cal = Calendar.getInstance()
+        val tz = if (config.city.zoneId.isNotEmpty()) {
+            TimeZone.getTimeZone(config.city.zoneId)
+        } else {
+            TimeZone.getDefault()
+        }
+        val cal = Calendar.getInstance(tz)
         val year = cal.get(Calendar.YEAR)
         val month = cal.get(Calendar.MONTH) + 1
         val day = cal.get(Calendar.DAY_OF_MONTH)
-        val tzOffsetHours = TimeZone.getDefault().getOffset(cal.timeInMillis) / 3600000.0
+        val tzOffsetHours = tz.getOffset(cal.timeInMillis) / 3600000.0
         val lat = config.latitude.coerceIn(-65.0, 65.0)
         val lon = config.longitude.coerceIn(-180.0, 180.0)
 
@@ -126,7 +131,12 @@ object PrayerCalculator {
             3 -> res.maghribMins
             else -> res.ishaMins
         }
-        val cal = Calendar.getInstance()
+        val tz = if (config.city.zoneId.isNotEmpty()) {
+            TimeZone.getTimeZone(config.city.zoneId)
+        } else {
+            TimeZone.getDefault()
+        }
+        val cal = Calendar.getInstance(tz)
         val nowMins = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
         if (res.nextIndex == 0 && targetMins <= nowMins) {
             cal.add(Calendar.DAY_OF_YEAR, 1)
