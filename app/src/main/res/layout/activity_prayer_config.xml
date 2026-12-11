@@ -1,0 +1,810 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/pr_root_scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/nothing_bg"
+    android:clipToPadding="false"
+    android:fillViewport="true"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingTop="14dp"
+        android:paddingBottom="28dp">
+
+        <!-- Header -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingVertical="6dp">
+
+            <TextView
+                android:id="@+id/pr_btn_back"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/pill_badge_bg"
+                android:fontFamily="@font/ndot"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="←"
+                android:textColor="@color/text_primary"
+                android:textSize="14sp" />
+
+            <View
+                android:layout_width="9dp"
+                android:layout_height="9dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/dot_red" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/ndot"
+                android:letterSpacing="0.06"
+                android:text="PRAYER TIMES"
+                android:textColor="@color/text_primary"
+                android:textSize="19sp" />
+        </LinearLayout>
+
+        <!-- Live Preview Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            app:cardBackgroundColor="@color/nothing_surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/nothing_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ndot"
+                    android:text="LIVE PREVIEW"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="168dp"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/preview_backdrop"
+                    android:padding="12dp">
+
+                    <include layout="@layout/widget_prayer_times" />
+                </FrameLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- City & Method Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/nothing_surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/nothing_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ndot"
+                    android:text="CITY &amp; COORDINATES"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/pr_chip_city"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="6dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_city_dhaka"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Dhaka"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_city_ctg"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Chattogram"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_city_syl"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sylhet"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_city_raj"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Rajshahi"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_city_khl"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Khulna"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_city_makkah"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Makkah"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_city_london"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="London"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_city_dubai"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Dubai"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_city_custom"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Custom"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <EditText
+                        android:id="@+id/pr_input_lat"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/pill_badge_bg"
+                        android:hint="Latitude"
+                        android:inputType="numberDecimal|numberSigned"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_secondary"
+                        android:textSize="12sp" />
+
+                    <EditText
+                        android:id="@+id/pr_input_lon"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/pill_badge_bg"
+                        android:hint="Longitude"
+                        android:inputType="numberDecimal|numberSigned"
+                        android:paddingHorizontal="12dp"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:fontFamily="@font/ndot"
+                    android:text="CALCULATION &amp; ASR"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/pr_chip_method"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:chipSpacingHorizontal="6dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_m_karachi"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Karachi / BD"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_m_mwl"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="MWL"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_m_isna"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="ISNA"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_m_makkah"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Umm al-Qura"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/pr_chip_asr"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_asr_hanafi"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hanafi"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_asr_standard"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Shafi / Standard"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/pr_switch_24h"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="24-Hour Time Format"
+                    android:textColor="@color/text_primary"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Accent & Contrast Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/nothing_surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/nothing_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ndot"
+                    android:text="ACCENT COLOR"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/pr_chip_accent"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_acc_amber"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Orange"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_acc_red"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Red"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_acc_white"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="White"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_acc_blue"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Blue"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_acc_green"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Green"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:fontFamily="@font/ndot"
+                    android:text="TEXT CONTRAST"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="10sp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/pr_chip_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_txt_auto"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Auto"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_txt_light"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="White"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_txt_dark"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Dark"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+                </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Glass Appearance Card -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            app:cardBackgroundColor="@color/nothing_surface"
+            app:cardCornerRadius="24dp"
+            app:cardElevation="0dp"
+            app:strokeColor="@color/nothing_border"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/ndot"
+                    android:text="GLASS APPEARANCE"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/pr_chip_style"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    app:chipSpacingHorizontal="8dp"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_chip_light"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="iOS Light"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_chip_dark"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="iOS Dark"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_chip_clear"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Ultra Clear"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/pr_chip_nothing"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nothing Frost"
+                        android:textColor="@color/nothing_toggle_text"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/nothing_toggle_bg"
+                        app:chipCornerRadius="18dp"
+                        app:chipStrokeColor="@color/nothing_border"
+                        app:chipStrokeWidth="1dp" />
+                </com.google.android.material.chip.ChipGroup>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Opacity"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/pr_label_opacity"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ndot"
+                        android:text="54%"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/pr_slider_opacity"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:value="54.0"
+                    android:valueFrom="5.0"
+                    android:valueTo="90.0"
+                    app:haloRadius="14dp"
+                    app:labelBehavior="gone"
+                    app:thumbColor="#FFFFFF"
+                    app:thumbRadius="8dp"
+                    app:trackColorActive="@color/nothing_red"
+                    app:trackColorInactive="@color/nothing_surface_elevated"
+                    app:trackHeight="4dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Corner Radius"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/pr_label_radius"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ndot"
+                        android:text="28dp"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/pr_slider_radius"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:value="28.0"
+                    android:valueFrom="6.0"
+                    android:valueTo="40.0"
+                    app:haloRadius="14dp"
+                    app:labelBehavior="gone"
+                    app:thumbColor="#FFFFFF"
+                    app:thumbRadius="8dp"
+                    app:trackColorActive="@color/nothing_red"
+                    app:trackColorInactive="@color/nothing_surface_elevated"
+                    app:trackHeight="4dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="Frost Blur"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp" />
+
+                    <TextView
+                        android:id="@+id/pr_label_blur"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFamily="@font/ndot"
+                        android:text="18"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/pr_slider_blur"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:value="18.0"
+                    android:valueFrom="1.0"
+                    android:valueTo="25.0"
+                    app:haloRadius="14dp"
+                    app:labelBehavior="gone"
+                    app:thumbColor="#FFFFFF"
+                    app:thumbRadius="8dp"
+                    app:trackColorActive="@color/nothing_red"
+                    app:trackColorInactive="@color/nothing_surface_elevated"
+                    app:trackHeight="4dp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pr_btn_bg_image"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="42dp"
+                        android:layout_marginEnd="8dp"
+                        android:layout_weight="1"
+                        android:backgroundTint="@color/nothing_surface_elevated"
+                        android:text="Background Image (Blur)"
+                        android:textColor="@color/text_primary"
+                        android:textSize="11sp"
+                        app:cornerRadius="21dp"
+                        app:strokeColor="@color/nothing_border" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pr_btn_bg_reset"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="42dp"
+                        android:text="Reset"
+                        android:textColor="@color/text_secondary"
+                        android:textSize="11sp"
+                        app:cornerRadius="21dp"
+                        app:strokeColor="@color/nothing_border" />
+                </LinearLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- Save & Apply -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/pr_btn_save"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="18dp"
+            android:backgroundTint="@color/nothing_red"
+            android:fontFamily="@font/ndot"
+            android:letterSpacing="0.05"
+            android:text="SAVE &amp; APPLY WIDGET"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            app:cornerRadius="27dp" />
+
+    </LinearLayout>
+</ScrollView>

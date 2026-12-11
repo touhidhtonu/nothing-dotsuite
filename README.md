@@ -22,6 +22,10 @@ An open-source, lightweight customization & widget suite crafted for **Nothing O
   - One-tap Call & WhatsApp for your top 3 family/close contacts, plus a **Blood Group** badge and **SOS** emergency dial button.
 - **Dot Glass Clock (`4×2`):**
   - 5 selectable clock designs (**Digital Split**, **Digital Center**, **Nothing Analog**, **Analog + Digital**, and **Analog + Calendar**), live battery %, and zero background drain (`TextClock` / `AnalogClock`).
+- **Dot Progress (`4×1`):**
+  - Nothing LED dot-matrix progress bar for **Day + Year**, **Day Only**, **Month Only**, or **Year Only** with customizable dot density, accent color, and auto updates.
+- **Prayer Times (`4×2`):**
+  - Offline 5-Waqt prayer schedule (Fajr, Dhuhr, Asr, Maghrib, Isha), Hijri date, and automatic next-prayer countdown with city presets & Hanafi/Shafi support.
 - **Customizable Glass Engine:**
   - Every widget supports `iOS Light`, `iOS Dark`, `Ultra Clear`, and `Nothing Frost` styles with adjustable **Opacity** and **Corner Radius**.
 
@@ -62,8 +66,11 @@ Or open the project directly in **Android Studio** (JDK 17, Android SDK 35).
 │   │   ├── gallery/MainActivity.kt        # In-app Widget Gallery UI
 │   │   ├── registry/                      # DotWidgetSpec & DotWidgetRegistry catalog
 │   │   └── widgets/
-│   │       ├── clock/                     # Dot Glass Clock widget (template)
-│   │       └── dock/                      # iPhone Glass Dock widget & config
+│   │       ├── clock/                     # Dot Glass Clock & Calendar widget
+│   │       ├── dock/                      # iPhone Glass Dock widget & config
+│   │       ├── prayer/                    # Offline 5-Waqt Prayer Times widget
+│   │       ├── progress/                  # Day, Month & Year Dot Progress widget
+│   │       └── speeddial/                 # Speed Dial & ICE Emergency widget
 │   └── res/
 │       ├── font/ndot.ttf                  # Doto dot-matrix typography (OFL)
 │       ├── layout/                        # Material 3 OLED dark layouts

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.nothing.glassdock.widgets.progress.ProgressConfigActivity"
+    android:description="@string/progress_description"
+    android:initialLayout="@layout/widget_dot_progress"
+    android:minWidth="250dp"
+    android:minHeight="84dp"
+    android:previewLayout="@layout/widget_dot_progress"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="1"
+    android:updatePeriodMillis="1800000"
+    android:widgetCategory="home_screen" />

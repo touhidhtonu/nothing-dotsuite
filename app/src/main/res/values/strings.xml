@@ -7,6 +7,10 @@
     <string name="dot_clock_description">Minimal frosted-glass clock and date widget with Nothing dot-matrix font</string>
     <string name="speed_dial_name">Speed Dial &amp; ICE</string>
     <string name="speed_dial_description">One-tap Call and WhatsApp for top 3 contacts with Blood Group and SOS number</string>
+    <string name="progress_name">Dot Progress</string>
+    <string name="progress_description">Nothing LED dot-matrix progress bar for Day, Month, and Year progress</string>
+    <string name="prayer_name">Prayer Times</string>
+    <string name="prayer_description">Offline 5-Waqt prayer times, Hijri date, and next namaz countdown in Nothing style</string>
     <string name="slot_1">Slot 1</string>
     <string name="slot_2">Slot 2</string>
     <string name="slot_3">Slot 3</string>

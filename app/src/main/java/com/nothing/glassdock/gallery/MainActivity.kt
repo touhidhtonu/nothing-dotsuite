@@ -30,6 +30,12 @@ import com.nothing.glassdock.widgets.clock.DotClockPrefs
 import com.nothing.glassdock.widgets.clock.DotClockWidgetProvider
 import com.nothing.glassdock.widgets.dock.DockPrefs
 import com.nothing.glassdock.widgets.dock.GlassDockWidgetProvider
+import com.nothing.glassdock.widgets.prayer.PrayerPrefs
+import com.nothing.glassdock.widgets.prayer.PrayerRenderer
+import com.nothing.glassdock.widgets.prayer.PrayerWidgetProvider
+import com.nothing.glassdock.widgets.progress.ProgressPrefs
+import com.nothing.glassdock.widgets.progress.ProgressRenderer
+import com.nothing.glassdock.widgets.progress.ProgressWidgetProvider
 import com.nothing.glassdock.widgets.speeddial.SpeedDialPrefs
 import com.nothing.glassdock.widgets.speeddial.SpeedDialWidgetProvider
 
@@ -57,6 +63,9 @@ class MainActivity : AppCompatActivity() {
         renderWidgetGallery()
         DotClockWidgetProvider.updateAllWidgets(this)
         DotClockWidgetProvider.scheduleNextMidnightUpdate(this)
+        ProgressWidgetProvider.updateAllWidgets(this)
+        PrayerWidgetProvider.updateAllWidgets(this)
+        PrayerWidgetProvider.scheduleNextPrayerTick(this)
 
         findViewById<Button>(R.id.btn_gallery_codium).setOnClickListener {
             openUrl("https://codiumdigital.com")
@@ -71,6 +80,9 @@ class MainActivity : AppCompatActivity() {
         renderWidgetGallery()
         DotClockWidgetProvider.updateAllWidgets(this)
         DotClockWidgetProvider.scheduleNextMidnightUpdate(this)
+        ProgressWidgetProvider.updateAllWidgets(this)
+        PrayerWidgetProvider.updateAllWidgets(this)
+        PrayerWidgetProvider.scheduleNextPrayerTick(this)
     }
 
     private fun renderWidgetGallery() {
@@ -146,10 +158,16 @@ class MainActivity : AppCompatActivity() {
         holder.visibility = View.VISIBLE
 
         val density = resources.displayMetrics.density
-        val isDock = spec.id == "glass_dock"
-        val targetH = if (isDock) (72 * density).toInt() else ViewGroup.LayoutParams.MATCH_PARENT
+        val isCompact = spec.id == "glass_dock" || spec.id == "dot_progress"
+        val targetH = if (spec.id == "glass_dock") {
+            (72 * density).toInt()
+        } else if (spec.id == "dot_progress") {
+            (98 * density).toInt()
+        } else {
+            ViewGroup.LayoutParams.MATCH_PARENT
+        }
         holder.layoutParams = holder.layoutParams.apply {
-            height = if (isDock) (106 * density).toInt() else (176 * density).toInt()
+            height = if (isCompact) (122 * density).toInt() else (176 * density).toInt()
         }
 
         val preview = inflater.inflate(layoutRes, holder, false)
@@ -216,6 +234,54 @@ class MainActivity : AppCompatActivity() {
                 val id = mgr.getAppWidgetIds(ComponentName(this, DotClockWidgetProvider::class.java)).firstOrNull() ?: 0
                 val cfg = DotClockPrefs.load(this, id)
                 DotClockBinder.bindPreviewView(this, preview, cfg, id)
+            }
+            "dot_progress" -> {
+                val id = mgr.getAppWidgetIds(ComponentName(this, ProgressWidgetProvider::class.java)).firstOrNull() ?: 0
+                val cfg = ProgressPrefs.load(this, id)
+                preview.findViewById<ImageView>(R.id.progress_glass_bg)?.setImageBitmap(
+                    GlassRenderer.renderDockBackground(
+                        context = this,
+                        style = cfg.style,
+                        opacityPercent = cfg.opacityPercent,
+                        cornerRadiusDp = cfg.cornerRadiusDp,
+                        blurRadius = cfg.blurRadius,
+                        wallpaperFile = ProgressPrefs.backgroundFile(this, id),
+                        widthPx = 640,
+                        heightPx = 220
+                    )
+                )
+                preview.findViewById<ImageView>(R.id.progress_content_img)?.setImageBitmap(
+                    ProgressRenderer.renderProgressBitmap(
+                        context = this,
+                        config = cfg,
+                        widthPx = 640,
+                        heightPx = 220
+                    )
+                )
+            }
+            "prayer_times" -> {
+                val id = mgr.getAppWidgetIds(ComponentName(this, PrayerWidgetProvider::class.java)).firstOrNull() ?: 0
+                val cfg = PrayerPrefs.load(this, id)
+                preview.findViewById<ImageView>(R.id.prayer_glass_bg)?.setImageBitmap(
+                    GlassRenderer.renderDockBackground(
+                        context = this,
+                        style = cfg.style,
+                        opacityPercent = cfg.opacityPercent,
+                        cornerRadiusDp = cfg.cornerRadiusDp,
+                        blurRadius = cfg.blurRadius,
+                        wallpaperFile = PrayerPrefs.backgroundFile(this, id),
+                        widthPx = 640,
+                        heightPx = 300
+                    )
+                )
+                preview.findViewById<ImageView>(R.id.prayer_content_img)?.setImageBitmap(
+                    PrayerRenderer.renderPrayerBitmap(
+                        context = this,
+                        config = cfg,
+                        widthPx = 640,
+                        heightPx = 300
+                    )
+                )
             }
         }
     }

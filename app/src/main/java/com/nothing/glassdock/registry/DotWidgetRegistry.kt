@@ -5,6 +5,10 @@ import com.nothing.glassdock.widgets.clock.DotClockConfigActivity
 import com.nothing.glassdock.widgets.clock.DotClockWidgetProvider
 import com.nothing.glassdock.widgets.dock.DockConfigActivity
 import com.nothing.glassdock.widgets.dock.GlassDockWidgetProvider
+import com.nothing.glassdock.widgets.prayer.PrayerConfigActivity
+import com.nothing.glassdock.widgets.prayer.PrayerWidgetProvider
+import com.nothing.glassdock.widgets.progress.ProgressConfigActivity
+import com.nothing.glassdock.widgets.progress.ProgressWidgetProvider
 import com.nothing.glassdock.widgets.speeddial.SpeedDialConfigActivity
 import com.nothing.glassdock.widgets.speeddial.SpeedDialWidgetProvider
 
@@ -49,6 +53,30 @@ object DotWidgetRegistry {
             providerClass = DotClockWidgetProvider::class.java,
             configActivityClass = DotClockConfigActivity::class.java,
             previewLayoutResId = R.layout.widget_dot_clock
+        ),
+        DotWidgetSpec(
+            id = "dot_progress",
+            title = "Dot Progress",
+            description = "Nothing LED dot-matrix progress bar tracking Day, Month, and Year progress.",
+            author = "Touhid Hasan",
+            authorGithub = "@touhidhtonu",
+            sizeLabel = "4×1 · PROGRESS",
+            category = "PRODUCTIVITY",
+            providerClass = ProgressWidgetProvider::class.java,
+            configActivityClass = ProgressConfigActivity::class.java,
+            previewLayoutResId = R.layout.widget_dot_progress
+        ),
+        DotWidgetSpec(
+            id = "prayer_times",
+            title = "Prayer Times",
+            description = "Offline 5-Waqt prayer schedule, Hijri date & next namaz countdown.",
+            author = "Touhid Hasan",
+            authorGithub = "@touhidhtonu",
+            sizeLabel = "4×2 · ISLAMIC",
+            category = "UTILITY",
+            providerClass = PrayerWidgetProvider::class.java,
+            configActivityClass = PrayerConfigActivity::class.java,
+            previewLayoutResId = R.layout.widget_prayer_times
         )
     )
 }
