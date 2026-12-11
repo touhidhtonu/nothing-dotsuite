@@ -5,12 +5,10 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import java.io.File
@@ -163,46 +161,28 @@ object GlassRenderer {
         opacityPercent: Int,
         density: Float
     ) {
-        val h = rect.height()
         val alphaFactor = opacityPercent / 100f
-        val (topColor, midColor, bottomColor, borderTop, borderBottom) = when (style) {
-            GlassStyle.LIGHT_FROST -> FiveColors(
-                Color.argb((alphaFactor * 185).toInt().coerceIn(24, 235), 255, 255, 255),
-                Color.argb((alphaFactor * 125).toInt().coerceIn(16, 200), 240, 244, 252),
-                Color.argb((alphaFactor * 145).toInt().coerceIn(18, 215), 225, 232, 245),
-                Color.argb(205, 255, 255, 255),
-                Color.argb(75, 255, 255, 255)
+        val (fillColor, borderColor) = when (style) {
+            GlassStyle.LIGHT_FROST -> Pair(
+                Color.argb((alphaFactor * 155).toInt().coerceIn(20, 225), 245, 247, 252),
+                Color.argb(125, 255, 255, 255)
             )
-            GlassStyle.DARK_FROST -> FiveColors(
-                Color.argb((alphaFactor * 205).toInt().coerceIn(30, 242), 44, 44, 52),
-                Color.argb((alphaFactor * 185).toInt().coerceIn(26, 235), 22, 22, 27),
-                Color.argb((alphaFactor * 220).toInt().coerceIn(34, 246), 14, 14, 18),
-                Color.argb(140, 255, 255, 255),
-                Color.argb(40, 255, 255, 255)
+            GlassStyle.DARK_FROST -> Pair(
+                Color.argb((alphaFactor * 200).toInt().coerceIn(28, 240), 22, 22, 27),
+                Color.argb(95, 255, 255, 255)
             )
-            GlassStyle.ULTRA_CLEAR -> FiveColors(
-                Color.argb((alphaFactor * 105).toInt().coerceIn(14, 165), 255, 255, 255),
-                Color.argb((alphaFactor * 55).toInt().coerceIn(8, 120), 245, 248, 255),
-                Color.argb((alphaFactor * 85).toInt().coerceIn(10, 145), 235, 240, 250),
-                Color.argb(180, 255, 255, 255),
-                Color.argb(55, 255, 255, 255)
+            GlassStyle.ULTRA_CLEAR -> Pair(
+                Color.argb((alphaFactor * 80).toInt().coerceIn(10, 145), 245, 248, 255),
+                Color.argb(115, 255, 255, 255)
             )
-            GlassStyle.NOTHING_FROST -> FiveColors(
-                Color.argb((alphaFactor * 210).toInt().coerceIn(36, 242), 30, 30, 36),
-                Color.argb((alphaFactor * 195).toInt().coerceIn(30, 238), 16, 16, 20),
-                Color.argb((alphaFactor * 225).toInt().coerceIn(40, 248), 10, 10, 13),
-                Color.argb(150, 255, 255, 255),
-                Color.argb(45, 255, 255, 255)
+            GlassStyle.NOTHING_FROST -> Pair(
+                Color.argb((alphaFactor * 205).toInt().coerceIn(32, 242), 18, 18, 22),
+                Color.argb(95, 255, 255, 255)
             )
         }
 
         val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                0f, rect.top, 0f, rect.bottom,
-                intArrayOf(topColor, midColor, bottomColor),
-                floatArrayOf(0f, 0.48f, 1f),
-                Shader.TileMode.CLAMP
-            )
+            color = fillColor
         }
         canvas.drawRect(rect, fillPaint)
 
@@ -210,29 +190,9 @@ object GlassRenderer {
             drawMicroDotPattern(canvas, rect, density)
         }
 
-        val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                0f, rect.top, 0f, rect.top + h * 0.34f,
-                Color.argb(68, 255, 255, 255),
-                Color.TRANSPARENT,
-                Shader.TileMode.CLAMP
-            )
-        }
-        canvas.drawRect(rect.left, rect.top, rect.right, rect.top + h * 0.34f, highlightPaint)
-
-        val bottomGlowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            shader = LinearGradient(
-                0f, rect.bottom - h * 0.22f, 0f, rect.bottom,
-                Color.TRANSPARENT,
-                Color.argb(28, 255, 255, 255),
-                Shader.TileMode.CLAMP
-            )
-        }
-        canvas.drawRect(rect.left, rect.bottom - h * 0.22f, rect.right, rect.bottom, bottomGlowPaint)
-
         canvas.restore()
 
-        val strokeWidth = max(2f, density * 1.15f)
+        val strokeWidth = max(2f, density * 1.1f)
         val borderRect = RectF(
             rect.left + strokeWidth / 2f,
             rect.top + strokeWidth / 2f,
@@ -242,10 +202,7 @@ object GlassRenderer {
         val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             this.style = Paint.Style.STROKE
             this.strokeWidth = strokeWidth
-            shader = LinearGradient(
-                0f, borderRect.top, 0f, borderRect.bottom,
-                borderTop, borderBottom, Shader.TileMode.CLAMP
-            )
+            color = borderColor
         }
         canvas.drawRoundRect(borderRect, radiusPx, radiusPx, borderPaint)
     }
@@ -260,8 +217,6 @@ object GlassRenderer {
         drawable.draw(canvas)
         return bitmap
     }
-
-    private data class FiveColors(val a: Int, val b: Int, val c: Int, val d: Int, val e: Int)
 
     private fun drawMicroDotPattern(canvas: Canvas, rect: RectF, density: Float) {
         val step = max(14f, density * 7f)

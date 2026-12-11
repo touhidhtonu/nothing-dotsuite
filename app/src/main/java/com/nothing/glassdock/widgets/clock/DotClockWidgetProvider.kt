@@ -1,7 +1,9 @@
 package com.nothing.glassdock.widgets.clock
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -12,6 +14,7 @@ import android.widget.RemoteViews
 import com.nothing.glassdock.R
 import com.nothing.glassdock.core.BaseGlassWidgetProvider
 import com.nothing.glassdock.core.GlassRenderer
+import java.util.Calendar
 
 /**
  * Highly customizable Nothing OS frosted-glass Clock & Calendar widget.
@@ -19,6 +22,35 @@ import com.nothing.glassdock.core.GlassRenderer
  * accent themes, 12h/24h/seconds, battery visibility, week-start day, and tap actions.
  */
 class DotClockWidgetProvider : BaseGlassWidgetProvider() {
+
+    override fun onReceive(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+        when (intent.action) {
+            ACTION_MIDNIGHT_UPDATE,
+            Intent.ACTION_DATE_CHANGED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                updateAllWidgets(context)
+                scheduleNextMidnightUpdate(context)
+            }
+        }
+    }
+
+    override fun onUpdate(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray
+    ) {
+        super.onUpdate(context, appWidgetManager, appWidgetIds)
+        scheduleNextMidnightUpdate(context)
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        cancelMidnightUpdate(context)
+    }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
@@ -36,6 +68,50 @@ class DotClockWidgetProvider : BaseGlassWidgetProvider() {
     }
 
     companion object {
+        const val ACTION_MIDNIGHT_UPDATE = "com.nothing.glassdock.ACTION_MIDNIGHT_UPDATE"
+
+        fun updateAllWidgets(context: Context) {
+            val mgr = AppWidgetManager.getInstance(context)
+            val ids = mgr.getAppWidgetIds(ComponentName(context, DotClockWidgetProvider::class.java))
+            for (id in ids) {
+                updateWidget(context, mgr, id)
+            }
+        }
+
+        fun scheduleNextMidnightUpdate(context: Context) {
+            val mgr = AppWidgetManager.getInstance(context)
+            val ids = mgr.getAppWidgetIds(ComponentName(context, DotClockWidgetProvider::class.java))
+            if (ids.isEmpty()) return
+
+            val alarmMgr = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            val nextMidnight = Calendar.getInstance().apply {
+                add(Calendar.DAY_OF_YEAR, 1)
+                set(Calendar.HOUR_OF_DAY, 0)
+                set(Calendar.MINUTE, 0)
+                set(Calendar.SECOND, 5)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+
+            alarmMgr.set(AlarmManager.RTC, nextMidnight, midnightPendingIntent(context))
+        }
+
+        fun cancelMidnightUpdate(context: Context) {
+            val alarmMgr = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
+            alarmMgr.cancel(midnightPendingIntent(context))
+        }
+
+        private fun midnightPendingIntent(context: Context): PendingIntent {
+            val intent = Intent(context, DotClockWidgetProvider::class.java).apply {
+                action = ACTION_MIDNIGHT_UPDATE
+            }
+            return PendingIntent.getBroadcast(
+                context,
+                77001,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+        }
+
         fun updateWidget(
             context: Context,
             appWidgetManager: AppWidgetManager,

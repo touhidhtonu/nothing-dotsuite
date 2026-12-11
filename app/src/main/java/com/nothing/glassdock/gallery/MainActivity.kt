@@ -55,6 +55,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         renderWidgetGallery()
+        DotClockWidgetProvider.updateAllWidgets(this)
+        DotClockWidgetProvider.scheduleNextMidnightUpdate(this)
 
         findViewById<Button>(R.id.btn_gallery_codium).setOnClickListener {
             openUrl("https://codiumdigital.com")
@@ -67,6 +69,8 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         renderWidgetGallery()
+        DotClockWidgetProvider.updateAllWidgets(this)
+        DotClockWidgetProvider.scheduleNextMidnightUpdate(this)
     }
 
     private fun renderWidgetGallery() {
