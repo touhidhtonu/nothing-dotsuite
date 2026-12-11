@@ -19,6 +19,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.slider.Slider
 import com.nothing.glassdock.R
+import com.nothing.glassdock.core.BaseGlassWidgetProvider
 import com.nothing.glassdock.core.GlassBackgroundHelper
 import com.nothing.glassdock.core.GlassRenderer
 import com.nothing.glassdock.core.GlassStyle
@@ -304,12 +305,13 @@ class ProgressConfigActivity : AppCompatActivity() {
             }
             Toast.makeText(this, "Dot Progress updated!", Toast.LENGTH_SHORT).show()
             finish()
-        } else if (mgr.isRequestPinAppWidgetSupported) {
-            mgr.requestPinAppWidget(
-                ComponentName(this, ProgressWidgetProvider::class.java),
-                null,
-                null
+        } else if (BaseGlassWidgetProvider.requestPinWithPreview(
+                context = this,
+                providerClass = ProgressWidgetProvider::class.java,
+                previewViews = ProgressWidgetProvider.buildPreviewRemoteViews(this, appWidgetId)
             )
+        ) {
+            // Pin confirmation dialog opened with live RemoteViews preview
         } else {
             Toast.makeText(
                 this,

@@ -103,15 +103,47 @@ class PrayerWidgetProvider : BaseGlassWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val config = PrayerPrefs.load(context, appWidgetId)
-            val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
-
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
             val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(220)
             val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 150).coerceAtLeast(100)
+            val views = buildRemoteViews(
+                context = context,
+                appWidgetId = appWidgetId,
+                widthDp = widthDp,
+                heightDp = heightDp,
+                renderWidthPx = 640,
+                includeClickIntent = true
+            )
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        fun buildPreviewRemoteViews(
+            context: Context,
+            appWidgetId: Int = 0
+        ): RemoteViews = buildRemoteViews(
+            context = context,
+            appWidgetId = appWidgetId,
+            widthDp = 320,
+            heightDp = 150,
+            renderWidthPx = 420,
+            includeClickIntent = false
+        )
+
+        private fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            widthDp: Int,
+            heightDp: Int,
+            renderWidthPx: Int,
+            includeClickIntent: Boolean
+        ): RemoteViews {
+            val config = PrayerPrefs.load(context, appWidgetId)
+            val views = RemoteViews(context.packageName, R.layout.widget_prayer_times)
+
             val aspect = widthDp.toFloat() / heightDp.toFloat()
-            val renderW = 640
-            val renderH = (renderW / aspect).toInt().coerceIn(220, 480)
+            val minH = (renderWidthPx * 220f / 640f).toInt().coerceAtLeast(140)
+            val maxH = (renderWidthPx * 480f / 640f).toInt().coerceAtLeast(minH)
+            val renderH = (renderWidthPx / aspect).toInt().coerceIn(minH, maxH)
 
             views.setImageViewBitmap(
                 R.id.prayer_glass_bg,
@@ -122,7 +154,7 @@ class PrayerWidgetProvider : BaseGlassWidgetProvider() {
                     cornerRadiusDp = config.cornerRadiusDp,
                     blurRadius = config.blurRadius,
                     wallpaperFile = PrayerPrefs.backgroundFile(context, appWidgetId),
-                    widthPx = renderW,
+                    widthPx = renderWidthPx,
                     heightPx = renderH
                 )
             )
@@ -132,26 +164,28 @@ class PrayerWidgetProvider : BaseGlassWidgetProvider() {
                 PrayerRenderer.renderPrayerBitmap(
                     context = context,
                     config = config,
-                    widthPx = renderW,
+                    widthPx = renderWidthPx,
                     heightPx = renderH
                 )
             )
 
-            val configIntent = Intent(context, PrayerConfigActivity::class.java).apply {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            views.setOnClickPendingIntent(
-                R.id.prayer_root,
-                PendingIntent.getActivity(
-                    context,
-                    appWidgetId * 10 + 4,
-                    configIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            if (includeClickIntent) {
+                val configIntent = Intent(context, PrayerConfigActivity::class.java).apply {
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                views.setOnClickPendingIntent(
+                    R.id.prayer_root,
+                    PendingIntent.getActivity(
+                        context,
+                        appWidgetId * 10 + 4,
+                        configIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
                 )
-            )
+            }
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

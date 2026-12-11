@@ -46,6 +46,7 @@ import com.google.android.material.button.MaterialButtonToggleGroup
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.slider.Slider
 import com.nothing.glassdock.R
+import com.nothing.glassdock.core.BaseGlassWidgetProvider
 import com.nothing.glassdock.core.GlassRenderer
 import com.nothing.glassdock.core.GlassStyle
 import java.io.FileOutputStream
@@ -833,12 +834,13 @@ class DockConfigActivity : AppCompatActivity() {
                 GlassDockWidgetProvider.updateWidget(this, mgr, id)
             }
             Toast.makeText(this, "Glass Dock Widget updated!", Toast.LENGTH_SHORT).show()
-        } else if (mgr.isRequestPinAppWidgetSupported) {
-            mgr.requestPinAppWidget(
-                ComponentName(this, GlassDockWidgetProvider::class.java),
-                null,
-                null
+        } else if (BaseGlassWidgetProvider.requestPinWithPreview(
+                context = this,
+                providerClass = GlassDockWidgetProvider::class.java,
+                previewViews = GlassDockWidgetProvider.buildPreviewRemoteViews(this, appWidgetId)
             )
+        ) {
+            // Pin confirmation dialog opened with live RemoteViews preview
         } else {
             Toast.makeText(
                 this,

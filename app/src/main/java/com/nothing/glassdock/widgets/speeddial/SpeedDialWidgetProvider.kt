@@ -45,45 +45,89 @@ class SpeedDialWidgetProvider : BaseGlassWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
+            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(220)
+            val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 170).coerceAtLeast(130)
+            val views = buildRemoteViews(
+                context = context,
+                appWidgetId = appWidgetId,
+                widthDp = widthDp,
+                heightDp = heightDp,
+                renderWidthPx = 640,
+                includeClickIntents = true
+            )
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        fun buildPreviewRemoteViews(
+            context: Context,
+            appWidgetId: Int = 0
+        ): RemoteViews = buildRemoteViews(
+            context = context,
+            appWidgetId = appWidgetId,
+            widthDp = 320,
+            heightDp = 170,
+            renderWidthPx = 480,
+            includeClickIntents = false
+        )
+
+        private fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            widthDp: Int,
+            heightDp: Int,
+            renderWidthPx: Int,
+            includeClickIntents: Boolean
+        ): RemoteViews {
             val config = SpeedDialPrefs.load(context, appWidgetId)
             val views = RemoteViews(context.packageName, R.layout.widget_speed_dial)
 
             views.setImageViewBitmap(
                 R.id.sd_glass_bg,
-                SpeedDialBgHelper.render(context, appWidgetManager, appWidgetId, config)
+                SpeedDialBgHelper.render(
+                    context = context,
+                    appWidgetId = appWidgetId,
+                    config = config,
+                    widthDp = widthDp,
+                    heightDp = heightDp,
+                    renderWidthPx = renderWidthPx
+                )
             )
 
             // Blood group + ICE emergency pill
             views.setTextViewText(R.id.sd_blood_badge, config.bloodGroup)
             views.setTextViewText(R.id.sd_ice_btn, "SOS ${config.emergencyNumber}")
 
-            val iceIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${config.emergencyNumber}")).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            views.setOnClickPendingIntent(
-                R.id.sd_ice_btn,
-                PendingIntent.getActivity(
-                    context,
-                    appWidgetId * 100 + 99,
-                    iceIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                )
-            )
-
-            // Tap blood badge to open configuration
             val configIntent = Intent(context, SpeedDialConfigActivity::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            views.setOnClickPendingIntent(
-                R.id.sd_blood_badge,
-                PendingIntent.getActivity(
-                    context,
-                    appWidgetId * 100 + 98,
-                    configIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+
+            if (includeClickIntents) {
+                val iceIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${config.emergencyNumber}")).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                views.setOnClickPendingIntent(
+                    R.id.sd_ice_btn,
+                    PendingIntent.getActivity(
+                        context,
+                        appWidgetId * 100 + 99,
+                        iceIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
                 )
-            )
+
+                // Tap blood badge to open configuration
+                views.setOnClickPendingIntent(
+                    R.id.sd_blood_badge,
+                    PendingIntent.getActivity(
+                        context,
+                        appWidgetId * 100 + 98,
+                        configIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+                )
+            }
 
             // Bind 3 speed dial contacts
             for (i in 0 until SpeedDialPrefs.CONTACT_COUNT) {
@@ -100,46 +144,48 @@ class SpeedDialWidgetProvider : BaseGlassWidgetProvider() {
                 )
                 views.setViewVisibility(ROW_IDS[i], View.VISIBLE)
 
-                if (phone.isNotBlank()) {
-                    val callIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    views.setOnClickPendingIntent(
-                        CALL_IDS[i],
-                        PendingIntent.getActivity(
-                            context,
-                            appWidgetId * 100 + i * 2,
-                            callIntent,
-                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                if (includeClickIntents) {
+                    if (phone.isNotBlank()) {
+                        val callIntent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:$phone")).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        views.setOnClickPendingIntent(
+                            CALL_IDS[i],
+                            PendingIntent.getActivity(
+                                context,
+                                appWidgetId * 100 + i * 2,
+                                callIntent,
+                                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                            )
                         )
-                    )
 
-                    val waNumber = phone.replace(Regex("[^0-9]"), "")
-                    val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$waNumber")).apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    }
-                    views.setOnClickPendingIntent(
-                        WA_IDS[i],
-                        PendingIntent.getActivity(
+                        val waNumber = phone.replace(Regex("[^0-9]"), "")
+                        val waIntent = Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/$waNumber")).apply {
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        views.setOnClickPendingIntent(
+                            WA_IDS[i],
+                            PendingIntent.getActivity(
+                                context,
+                                appWidgetId * 100 + i * 2 + 1,
+                                waIntent,
+                                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                            )
+                        )
+                    } else {
+                        val slotCfgPending = PendingIntent.getActivity(
                             context,
-                            appWidgetId * 100 + i * 2 + 1,
-                            waIntent,
+                            appWidgetId * 100 + 50 + i,
+                            configIntent,
                             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                         )
-                    )
-                } else {
-                    val slotCfgPending = PendingIntent.getActivity(
-                        context,
-                        appWidgetId * 100 + 50 + i,
-                        configIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    views.setOnClickPendingIntent(CALL_IDS[i], slotCfgPending)
-                    views.setOnClickPendingIntent(WA_IDS[i], slotCfgPending)
+                        views.setOnClickPendingIntent(CALL_IDS[i], slotCfgPending)
+                        views.setOnClickPendingIntent(WA_IDS[i], slotCfgPending)
+                    }
                 }
             }
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }
@@ -147,16 +193,16 @@ class SpeedDialWidgetProvider : BaseGlassWidgetProvider() {
 private object SpeedDialBgHelper {
     fun render(
         context: Context,
-        appWidgetManager: AppWidgetManager,
         appWidgetId: Int,
-        config: SpeedDialConfig
+        config: SpeedDialConfig,
+        widthDp: Int,
+        heightDp: Int,
+        renderWidthPx: Int
     ): android.graphics.Bitmap {
-        val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-        val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(220)
-        val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 170).coerceAtLeast(130)
         val aspect = widthDp.toFloat() / heightDp.toFloat()
-        val renderW = 640
-        val renderH = (renderW / aspect).toInt().coerceIn(220, 540)
+        val minH = (renderWidthPx * 220f / 640f).toInt().coerceAtLeast(150)
+        val maxH = (renderWidthPx * 540f / 640f).toInt().coerceAtLeast(minH)
+        val renderH = (renderWidthPx / aspect).toInt().coerceIn(minH, maxH)
         return GlassRenderer.renderDockBackground(
             context = context,
             style = config.style,
@@ -164,7 +210,7 @@ private object SpeedDialBgHelper {
             cornerRadiusDp = config.cornerRadiusDp,
             blurRadius = config.blurRadius,
             wallpaperFile = SpeedDialPrefs.backgroundFile(context, appWidgetId),
-            widthPx = renderW,
+            widthPx = renderWidthPx,
             heightPx = renderH
         )
     }

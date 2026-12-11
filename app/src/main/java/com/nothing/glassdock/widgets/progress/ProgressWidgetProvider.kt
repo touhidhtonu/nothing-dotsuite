@@ -56,15 +56,47 @@ class ProgressWidgetProvider : BaseGlassWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val config = ProgressPrefs.load(context, appWidgetId)
-            val views = RemoteViews(context.packageName, R.layout.widget_dot_progress)
-
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
             val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(200)
             val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 96).coerceAtLeast(64)
+            val views = buildRemoteViews(
+                context = context,
+                appWidgetId = appWidgetId,
+                widthDp = widthDp,
+                heightDp = heightDp,
+                renderWidthPx = 640,
+                includeClickIntent = true
+            )
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        fun buildPreviewRemoteViews(
+            context: Context,
+            appWidgetId: Int = 0
+        ): RemoteViews = buildRemoteViews(
+            context = context,
+            appWidgetId = appWidgetId,
+            widthDp = 320,
+            heightDp = 110,
+            renderWidthPx = 420,
+            includeClickIntent = false
+        )
+
+        private fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            widthDp: Int,
+            heightDp: Int,
+            renderWidthPx: Int,
+            includeClickIntent: Boolean
+        ): RemoteViews {
+            val config = ProgressPrefs.load(context, appWidgetId)
+            val views = RemoteViews(context.packageName, R.layout.widget_dot_progress)
+
             val aspect = widthDp.toFloat() / heightDp.toFloat()
-            val renderW = 640
-            val renderH = (renderW / aspect).toInt().coerceIn(150, 420)
+            val minH = (renderWidthPx * 150f / 640f).toInt().coerceAtLeast(100)
+            val maxH = (renderWidthPx * 420f / 640f).toInt().coerceAtLeast(minH)
+            val renderH = (renderWidthPx / aspect).toInt().coerceIn(minH, maxH)
 
             views.setImageViewBitmap(
                 R.id.progress_glass_bg,
@@ -75,7 +107,7 @@ class ProgressWidgetProvider : BaseGlassWidgetProvider() {
                     cornerRadiusDp = config.cornerRadiusDp,
                     blurRadius = config.blurRadius,
                     wallpaperFile = ProgressPrefs.backgroundFile(context, appWidgetId),
-                    widthPx = renderW,
+                    widthPx = renderWidthPx,
                     heightPx = renderH
                 )
             )
@@ -85,26 +117,28 @@ class ProgressWidgetProvider : BaseGlassWidgetProvider() {
                 ProgressRenderer.renderProgressBitmap(
                     context = context,
                     config = config,
-                    widthPx = renderW,
+                    widthPx = renderWidthPx,
                     heightPx = renderH
                 )
             )
 
-            val configIntent = Intent(context, ProgressConfigActivity::class.java).apply {
-                putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            views.setOnClickPendingIntent(
-                R.id.progress_root,
-                PendingIntent.getActivity(
-                    context,
-                    appWidgetId * 10 + 3,
-                    configIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            if (includeClickIntent) {
+                val configIntent = Intent(context, ProgressConfigActivity::class.java).apply {
+                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                views.setOnClickPendingIntent(
+                    R.id.progress_root,
+                    PendingIntent.getActivity(
+                        context,
+                        appWidgetId * 10 + 3,
+                        configIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
                 )
-            )
+            }
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

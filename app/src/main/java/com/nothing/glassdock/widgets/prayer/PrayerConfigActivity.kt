@@ -21,6 +21,7 @@ import com.google.android.material.chip.ChipGroup
 import com.google.android.material.materialswitch.MaterialSwitch
 import com.google.android.material.slider.Slider
 import com.nothing.glassdock.R
+import com.nothing.glassdock.core.BaseGlassWidgetProvider
 import com.nothing.glassdock.core.GlassBackgroundHelper
 import com.nothing.glassdock.core.GlassRenderer
 import com.nothing.glassdock.core.GlassStyle
@@ -365,12 +366,13 @@ class PrayerConfigActivity : AppCompatActivity() {
             PrayerWidgetProvider.scheduleNextPrayerTick(this)
             Toast.makeText(this, "Prayer Times updated!", Toast.LENGTH_SHORT).show()
             finish()
-        } else if (mgr.isRequestPinAppWidgetSupported) {
-            mgr.requestPinAppWidget(
-                ComponentName(this, PrayerWidgetProvider::class.java),
-                null,
-                null
+        } else if (BaseGlassWidgetProvider.requestPinWithPreview(
+                context = this,
+                providerClass = PrayerWidgetProvider::class.java,
+                previewViews = PrayerWidgetProvider.buildPreviewRemoteViews(this, appWidgetId)
             )
+        ) {
+            // Pin confirmation dialog opened with live RemoteViews preview
         } else {
             Toast.makeText(
                 this,

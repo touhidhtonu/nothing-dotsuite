@@ -22,6 +22,7 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.material.button.MaterialButton
 import com.nothing.glassdock.R
+import com.nothing.glassdock.core.BaseGlassWidgetProvider
 import com.nothing.glassdock.core.GlassRenderer
 import com.nothing.glassdock.registry.DotWidgetRegistry
 import com.nothing.glassdock.registry.DotWidgetSpec
@@ -288,10 +289,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun pinWidget(spec: DotWidgetSpec) {
         val mgr = AppWidgetManager.getInstance(this)
-        val provider = ComponentName(this, spec.providerClass)
-        if (mgr.isRequestPinAppWidgetSupported) {
-            mgr.requestPinAppWidget(provider, null, null)
-        } else {
+        val previewId = mgr.getAppWidgetIds(ComponentName(this, spec.providerClass)).firstOrNull() ?: 0
+        val previewViews = when (spec.id) {
+            "glass_dock" -> GlassDockWidgetProvider.buildPreviewRemoteViews(this, previewId)
+            "speed_dial_ice" -> SpeedDialWidgetProvider.buildPreviewRemoteViews(this, previewId)
+            "dot_clock" -> DotClockWidgetProvider.buildPreviewRemoteViews(this, previewId)
+            "dot_progress" -> ProgressWidgetProvider.buildPreviewRemoteViews(this, previewId)
+            "prayer_times" -> PrayerWidgetProvider.buildPreviewRemoteViews(this, previewId)
+            else -> null
+        }
+        if (!BaseGlassWidgetProvider.requestPinWithPreview(this, spec.providerClass, previewViews)) {
             Toast.makeText(
                 this,
                 "Long-press your home screen -> Widgets -> DotSuite -> ${spec.title}",

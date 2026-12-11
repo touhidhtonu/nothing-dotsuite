@@ -21,6 +21,7 @@ import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
 import com.google.android.material.slider.Slider
 import com.nothing.glassdock.R
+import com.nothing.glassdock.core.BaseGlassWidgetProvider
 import com.nothing.glassdock.core.GlassBackgroundHelper
 import com.nothing.glassdock.core.GlassStyle
 
@@ -262,12 +263,13 @@ class SpeedDialConfigActivity : AppCompatActivity() {
             }
             Toast.makeText(this, "Speed Dial & ICE updated!", Toast.LENGTH_SHORT).show()
             finish()
-        } else if (mgr.isRequestPinAppWidgetSupported) {
-            mgr.requestPinAppWidget(
-                ComponentName(this, SpeedDialWidgetProvider::class.java),
-                null,
-                null
+        } else if (BaseGlassWidgetProvider.requestPinWithPreview(
+                context = this,
+                providerClass = SpeedDialWidgetProvider::class.java,
+                previewViews = SpeedDialWidgetProvider.buildPreviewRemoteViews(this, appWidgetId)
             )
+        ) {
+            // Pin confirmation dialog opened with live RemoteViews preview
         } else {
             Toast.makeText(
                 this,

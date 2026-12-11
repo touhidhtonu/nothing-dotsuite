@@ -117,18 +117,50 @@ class DotClockWidgetProvider : BaseGlassWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
+            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
+            val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(180)
+            val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 140).coerceAtLeast(90)
+            val views = buildRemoteViews(
+                context = context,
+                appWidgetId = appWidgetId,
+                widthDp = widthDp,
+                heightDp = heightDp,
+                renderWidthPx = 640,
+                includeClickIntents = true
+            )
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        fun buildPreviewRemoteViews(
+            context: Context,
+            appWidgetId: Int = 0
+        ): RemoteViews = buildRemoteViews(
+            context = context,
+            appWidgetId = appWidgetId,
+            widthDp = 320,
+            heightDp = 150,
+            renderWidthPx = 420,
+            includeClickIntents = false
+        )
+
+        private fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            widthDp: Int,
+            heightDp: Int,
+            renderWidthPx: Int,
+            includeClickIntents: Boolean
+        ): RemoteViews {
             val config = DotClockPrefs.load(context, appWidgetId)
             val views = RemoteViews(context.packageName, config.design.layoutRes)
             val primary = config.resolvedPrimaryTextColor()
             val secondary = config.resolvedSecondaryTextColor()
             val accent = config.accent.colorInt
 
-            val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
-            val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(180)
-            val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 140).coerceAtLeast(90)
             val aspect = widthDp.toFloat() / heightDp.toFloat()
-            val renderW = 640
-            val renderH = (renderW / aspect).toInt().coerceIn(160, 480)
+            val minH = (renderWidthPx * 160f / 640f).toInt().coerceAtLeast(110)
+            val maxH = (renderWidthPx * 480f / 640f).toInt().coerceAtLeast(minH)
+            val renderH = (renderWidthPx / aspect).toInt().coerceIn(minH, maxH)
 
             val glassBg = GlassRenderer.renderDockBackground(
                 context = context,
@@ -137,7 +169,7 @@ class DotClockWidgetProvider : BaseGlassWidgetProvider() {
                 cornerRadiusDp = config.cornerRadiusDp,
                 blurRadius = config.blurRadius,
                 wallpaperFile = DotClockPrefs.backgroundFile(context, appWidgetId),
-                widthPx = renderW,
+                widthPx = renderWidthPx,
                 heightPx = renderH
             )
             views.setImageViewBitmap(R.id.clock_glass_bg, glassBg)
@@ -153,19 +185,21 @@ class DotClockWidgetProvider : BaseGlassWidgetProvider() {
                         weekStartDay = config.weekStart.calendarDay
                     )
                 )
-                val refreshIntent = Intent(context, DotClockWidgetProvider::class.java).apply {
-                    action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
-                    putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
-                }
-                views.setOnClickPendingIntent(
-                    R.id.clock_cal_refresh,
-                    PendingIntent.getBroadcast(
-                        context,
-                        appWidgetId * 10 + 2,
-                        refreshIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                if (includeClickIntents) {
+                    val refreshIntent = Intent(context, DotClockWidgetProvider::class.java).apply {
+                        action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, intArrayOf(appWidgetId))
+                    }
+                    views.setOnClickPendingIntent(
+                        R.id.clock_cal_refresh,
+                        PendingIntent.getBroadcast(
+                            context,
+                            appWidgetId * 10 + 2,
+                            refreshIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
                     )
-                )
+                }
             } else {
                 val hasDigitalTime = config.design != ClockDesign.ANALOG_MINIMAL
                 if (hasDigitalTime) {
@@ -233,18 +267,20 @@ class DotClockWidgetProvider : BaseGlassWidgetProvider() {
             }
 
             // Tap action
-            val tapIntent = resolveTapIntent(context, config, appWidgetId)
-            views.setOnClickPendingIntent(
-                R.id.clock_root,
-                PendingIntent.getActivity(
-                    context,
-                    appWidgetId * 10 + 1,
-                    tapIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            if (includeClickIntents) {
+                val tapIntent = resolveTapIntent(context, config, appWidgetId)
+                views.setOnClickPendingIntent(
+                    R.id.clock_root,
+                    PendingIntent.getActivity(
+                        context,
+                        appWidgetId * 10 + 1,
+                        tapIntent,
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
                 )
-            )
+            }
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            return views
         }
 
         private fun resolveTapIntent(

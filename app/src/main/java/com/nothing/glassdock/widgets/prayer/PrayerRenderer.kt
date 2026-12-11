@@ -13,6 +13,7 @@ import java.util.Locale
 
 /**
  * Renders the Prayer Times & Next Namaz Countdown foreground layout onto a crisp Bitmap.
+ * Automatically scales header and card text so strings never overlap at any widget size.
  */
 object PrayerRenderer {
 
@@ -38,44 +39,62 @@ object PrayerRenderer {
         val accent = config.accent.colorInt
         val isLightText = Color.red(primary) > 180
 
-        val padX = w * 0.045f
+        val padX = w * 0.048f
+        val usableW = w - padX * 2f
         val topY = h * 0.17f
 
-        // 1. Top Status Bar: Dot + NEXT PRAYER + Countdown + Hijri Date
+        // 1. Top Status Bar: Dot + Next Prayer + Countdown (left) and Hijri + City (right)
+        val dotR = h * 0.02f
+        val dotCx = padX + dotR
         val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = accent }
-        canvas.drawCircle(padX + h * 0.018f, topY - h * 0.03f, h * 0.022f, dotPaint)
+        canvas.drawCircle(dotCx, topY - h * 0.028f, dotR, dotPaint)
+
+        val textStartX = padX + dotR * 2.8f
+        val leftAvailW = usableW - dotR * 2.8f
 
         val nextTitlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = primary
             typeface = ndot
-            textSize = h * 0.095f
         }
-        val nextText = "NEXT: ${res.nextName}"
-        canvas.drawText(nextText, padX + h * 0.06f, topY, nextTitlePaint)
-
         val countdownPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = accent
             typeface = ndot
-            textSize = h * 0.092f
         }
-        val nextW = nextTitlePaint.measureText(nextText)
-        canvas.drawText("  ${res.countdownText}", padX + h * 0.06f + nextW, topY, countdownPaint)
-
         val hijriPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = secondary
             typeface = ndot
-            textSize = h * 0.075f
             textAlign = Paint.Align.RIGHT
         }
+
+        val nextText = res.nextName
+        val countdownStr = " ${res.countdownText}"
         val cityLabel = if (config.city == PrayerCity.CUSTOM) "CUSTOM" else config.city.label.uppercase(Locale.ENGLISH)
-        canvas.drawText("${res.hijriDate} · $cityLabel", w - padX, topY, hijriPaint)
+        val rightText = "${res.hijriDate} · $cityLabel"
+
+        // Dynamically scale top bar fonts so left & right never collide
+        var topScale = 1f
+        val minGap = w * 0.035f
+        while (topScale > 0.52f) {
+            nextTitlePaint.textSize = h * 0.088f * topScale
+            countdownPaint.textSize = h * 0.085f * topScale
+            hijriPaint.textSize = h * 0.068f * topScale
+            val leftW = nextTitlePaint.measureText(nextText) + countdownPaint.measureText(countdownStr)
+            val rightW = hijriPaint.measureText(rightText)
+            if (leftW + rightW + minGap <= leftAvailW) break
+            topScale -= 0.05f
+        }
+
+        canvas.drawText(nextText, textStartX, topY, nextTitlePaint)
+        val nextW = nextTitlePaint.measureText(nextText)
+        canvas.drawText(countdownStr, textStartX + nextW, topY, countdownPaint)
+        canvas.drawText(rightText, w - padX, topY, hijriPaint)
 
         // 2. Five Waqt Cards Row
         val names = arrayOf("FAJR", "DHUHR", "ASR", "MAGHRIB", "ISHA")
         val cardTop = h * 0.27f
         val cardBottom = h * 0.90f
         val gap = w * 0.018f
-        val totalCardsW = w - padX * 2f - gap * 4f
+        val totalCardsW = usableW - gap * 4f
         val cardW = totalCardsW / 5f
         val cardR = h * 0.075f
 
@@ -85,17 +104,15 @@ object PrayerRenderer {
 
         val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = ndot
-            textSize = h * 0.072f
             textAlign = Paint.Align.CENTER
         }
         val timePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = sansBold
-            textSize = h * 0.115f
             textAlign = Paint.Align.CENTER
         }
         val ampmPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = sansNorm
-            textSize = h * 0.065f
+            textSize = h * 0.062f
             textAlign = Paint.Align.CENTER
         }
 
@@ -116,10 +133,24 @@ object PrayerRenderer {
             canvas.drawRoundRect(rect, cardR, cardR, borderPaint)
 
             val cx = rect.centerX()
+
+            // Fit label inside card width cleanly (especially MAGHRIB)
+            var lblSize = h * 0.064f
+            labelPaint.textSize = lblSize
+            while (labelPaint.measureText(names[i]) > cardW * 0.86f && lblSize > h * 0.04f) {
+                lblSize -= 1f
+                labelPaint.textSize = lblSize
+            }
             labelPaint.color = if (isNext) accent else secondary
             canvas.drawText(names[i], cx, cardTop + (cardBottom - cardTop) * 0.28f, labelPaint)
 
             val timeStr = res.timeAt(i, config.use24Hour)
+            var tSize = h * 0.112f
+            timePaint.textSize = tSize
+            while (timePaint.measureText(timeStr) > cardW * 0.88f && tSize > h * 0.065f) {
+                tSize -= 1f
+                timePaint.textSize = tSize
+            }
             timePaint.color = if (isNext) accent else primary
             canvas.drawText(timeStr, cx, cardTop + (cardBottom - cardTop) * 0.64f, timePaint)
 

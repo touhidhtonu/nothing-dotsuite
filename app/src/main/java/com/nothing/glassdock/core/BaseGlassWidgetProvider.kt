@@ -2,9 +2,11 @@ package com.nothing.glassdock.core
 
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Bundle
+import android.widget.RemoteViews
 
 /**
  * Base AppWidgetProvider for DotSuite community widgets.
@@ -62,5 +64,26 @@ abstract class BaseGlassWidgetProvider : AppWidgetProvider() {
             widthPx = renderW,
             heightPx = renderH
         )
+    }
+
+    companion object {
+        /**
+         * Requests launcher widget pinning while bundling [previewViews] in
+         * [AppWidgetManager.EXTRA_APPWIDGET_PREVIEW] so the pin dialog renders a live preview.
+         */
+        fun requestPinWithPreview(
+            context: Context,
+            providerClass: Class<out AppWidgetProvider>,
+            previewViews: RemoteViews?
+        ): Boolean {
+            val mgr = AppWidgetManager.getInstance(context)
+            if (!mgr.isRequestPinAppWidgetSupported) return false
+            val extras = previewViews?.let { views ->
+                Bundle().apply {
+                    putParcelable(AppWidgetManager.EXTRA_APPWIDGET_PREVIEW, views)
+                }
+            }
+            return mgr.requestPinAppWidget(ComponentName(context, providerClass), extras, null)
+        }
     }
 }

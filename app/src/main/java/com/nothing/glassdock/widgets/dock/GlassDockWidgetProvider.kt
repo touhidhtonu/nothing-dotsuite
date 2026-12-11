@@ -52,15 +52,47 @@ class GlassDockWidgetProvider : AppWidgetProvider() {
             appWidgetManager: AppWidgetManager,
             appWidgetId: Int
         ) {
-            val config = DockPrefs.load(context, appWidgetId)
-            val views = RemoteViews(context.packageName, R.layout.widget_glass_dock)
-
             val options = appWidgetManager.getAppWidgetOptions(appWidgetId)
             val widthDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320).coerceAtLeast(220)
             val heightDp = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 72).coerceAtLeast(56)
+            val views = buildRemoteViews(
+                context = context,
+                appWidgetId = appWidgetId,
+                widthDp = widthDp,
+                heightDp = heightDp,
+                renderWidthPx = 960,
+                includeClickIntents = true
+            )
+            appWidgetManager.updateAppWidget(appWidgetId, views)
+        }
+
+        fun buildPreviewRemoteViews(
+            context: Context,
+            appWidgetId: Int = 0
+        ): RemoteViews = buildRemoteViews(
+            context = context,
+            appWidgetId = appWidgetId,
+            widthDp = 320,
+            heightDp = 72,
+            renderWidthPx = 560,
+            includeClickIntents = false
+        )
+
+        private fun buildRemoteViews(
+            context: Context,
+            appWidgetId: Int,
+            widthDp: Int,
+            heightDp: Int,
+            renderWidthPx: Int,
+            includeClickIntents: Boolean
+        ): RemoteViews {
+            val config = DockPrefs.load(context, appWidgetId)
+            val views = RemoteViews(context.packageName, R.layout.widget_glass_dock)
+
             val aspect = widthDp.toFloat() / heightDp.toFloat()
-            val renderW = 960
-            val renderH = (renderW / aspect).toInt().coerceIn(150, 380)
+            val minH = (renderWidthPx * 150f / 960f).toInt().coerceAtLeast(90)
+            val maxH = (renderWidthPx * 380f / 960f).toInt().coerceAtLeast(minH)
+            val renderH = (renderWidthPx / aspect).toInt().coerceIn(minH, maxH)
 
             val glassBitmap = GlassRenderer.renderDockBackground(
                 context = context,
@@ -69,7 +101,7 @@ class GlassDockWidgetProvider : AppWidgetProvider() {
                 cornerRadiusDp = config.cornerRadiusDp,
                 blurRadius = config.blurRadius,
                 wallpaperFile = DockPrefs.wallpaperFile(context, appWidgetId),
-                widthPx = renderW,
+                widthPx = renderWidthPx,
                 heightPx = renderH
             )
             views.setImageViewBitmap(R.id.dock_glass_bg, glassBitmap)
@@ -87,31 +119,35 @@ class GlassDockWidgetProvider : AppWidgetProvider() {
                         views.setImageViewResource(viewId, R.drawable.ic_placeholder_app)
                     }
 
-                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    val pendingIntent = PendingIntent.getActivity(
-                        context,
-                        appWidgetId * 10 + index,
-                        launchIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    views.setOnClickPendingIntent(viewId, pendingIntent)
+                    if (includeClickIntents) {
+                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        val pendingIntent = PendingIntent.getActivity(
+                            context,
+                            appWidgetId * 10 + index,
+                            launchIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        views.setOnClickPendingIntent(viewId, pendingIntent)
+                    }
                 } else {
                     views.setImageViewResource(viewId, R.drawable.ic_placeholder_app)
-                    val configIntent = Intent(context, DockConfigActivity::class.java).apply {
-                        putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    if (includeClickIntents) {
+                        val configIntent = Intent(context, DockConfigActivity::class.java).apply {
+                            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        }
+                        val pendingIntent = PendingIntent.getActivity(
+                            context,
+                            appWidgetId * 10 + index,
+                            configIntent,
+                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                        )
+                        views.setOnClickPendingIntent(viewId, pendingIntent)
                     }
-                    val pendingIntent = PendingIntent.getActivity(
-                        context,
-                        appWidgetId * 10 + index,
-                        configIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                    )
-                    views.setOnClickPendingIntent(viewId, pendingIntent)
                 }
             }
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            return views
         }
     }
 }

@@ -5,7 +5,7 @@
     android:initialLayout="@layout/widget_dot_progress"
     android:minWidth="250dp"
     android:minHeight="84dp"
-    android:previewLayout="@layout/widget_dot_progress"
+    android:previewLayout="@layout/preview_dot_progress"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="1"
